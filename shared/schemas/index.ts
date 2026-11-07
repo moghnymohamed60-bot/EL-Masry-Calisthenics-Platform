@@ -20,6 +20,19 @@ export const SignupSubscriptionSchema = z.object({
   paymentMethod: z.enum(["WHATSAPP", "INSTAPAY", "PAYMOB", "FAWRY"]).default("WHATSAPP"),
 });
 
+export const ExerciseVideoItemSchema = z.object({
+  id: z.string(),
+  stepNumber: z.number().int().positive(),
+  titleAr: z.string().min(1),
+  titleEn: z.string().min(1),
+  level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
+  videoUrl: z.string().min(1),
+  downloadUrl: z.string().optional(),
+  duration: z.string().optional(),
+  notesAr: z.string().optional(),
+  notesEn: z.string().optional(),
+});
+
 export const ExerciseSchema = z.object({
   id: z.string().optional(),
   slug: z.string().optional(),
@@ -30,8 +43,10 @@ export const ExerciseSchema = z.object({
   level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
   muscleGroup: z.string().min(2),
   skill: z.string().min(2),
-  videoUrl: z.string().url(),
-  thumbnailUrl: z.string().url(),
+  videoUrl: z.string().min(1),
+  downloadUrl: z.string().optional(),
+  videoSeries: z.array(ExerciseVideoItemSchema).optional(),
+  thumbnailUrl: z.string().min(1),
   photos: z.array(z.string()).default([]),
   cuesAr: z.array(z.string()).default([]),
   cuesEn: z.array(z.string()).default([]),
@@ -76,6 +91,11 @@ export const WeeklyPlanSchema = z.object({
   weekNumber: z.number().int().positive().default(1),
   targetLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).optional(),
   userId: z.string().optional(),
+  subscriptionId: z.string().optional(),
+  clientName: z.string().optional(),
+  subscriptionStartDate: z.string().optional(),
+  subscriptionEndDate: z.string().optional(),
+  libraryAccessGranted: z.boolean().optional(),
   notesAr: z.string().optional(),
   notesEn: z.string().optional(),
   days: z.array(
@@ -83,8 +103,12 @@ export const WeeklyPlanSchema = z.object({
       dayNumber: z.number().int().positive(),
       titleAr: z.string(),
       titleEn: z.string(),
+      isRestDay: z.boolean().optional(),
+      restNotesAr: z.string().optional(),
+      restNotesEn: z.string().optional(),
       exercises: z.array(
         z.object({
+          exerciseId: z.string().optional(),
           titleAr: z.string(),
           titleEn: z.string(),
           sets: z.number().int().positive(),
@@ -93,6 +117,9 @@ export const WeeklyPlanSchema = z.object({
           notesAr: z.string().optional(),
           notesEn: z.string().optional(),
           videoUrl: z.string().optional(),
+          downloadUrl: z.string().optional(),
+          cuesAr: z.array(z.string()).optional(),
+          cuesEn: z.array(z.string()).optional(),
         })
       ),
     })

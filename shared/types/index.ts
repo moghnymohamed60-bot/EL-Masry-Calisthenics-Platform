@@ -51,6 +51,7 @@ export interface User {
   level: AthleteLevel;
   quizScore?: number;
   quizAnswers?: Record<string, number>;
+  photoUrl?: string;
   createdAt: string;
 }
 
@@ -84,6 +85,19 @@ export interface Subscription {
   createdAt: string;
 }
 
+export interface ExerciseVideoItem {
+  id: string;
+  stepNumber: number;
+  titleAr: string;
+  titleEn: string;
+  level: AthleteLevel;
+  videoUrl: string;
+  downloadUrl?: string;
+  duration?: string;
+  notesAr?: string;
+  notesEn?: string;
+}
+
 export interface Exercise {
   id: string;
   slug: string;
@@ -95,6 +109,8 @@ export interface Exercise {
   muscleGroup: string;
   skill: string;
   videoUrl: string;
+  downloadUrl?: string;
+  videoSeries?: ExerciseVideoItem[];
   thumbnailUrl: string;
   photos: string[];
   cuesAr: string[];
@@ -122,6 +138,7 @@ export interface QuizConfig {
 }
 
 export interface WeeklyPlanExerciseItem {
+  exerciseId?: string;
   titleAr: string;
   titleEn: string;
   sets: number;
@@ -130,12 +147,18 @@ export interface WeeklyPlanExerciseItem {
   notesAr?: string;
   notesEn?: string;
   videoUrl?: string;
+  downloadUrl?: string;
+  cuesAr?: string[];
+  cuesEn?: string[];
 }
 
 export interface WeeklyPlanDay {
   dayNumber: number;
   titleAr: string;
   titleEn: string;
+  isRestDay?: boolean;
+  restNotesAr?: string;
+  restNotesEn?: string;
   exercises: WeeklyPlanExerciseItem[];
 }
 
@@ -146,6 +169,11 @@ export interface WeeklyPlan {
   weekNumber: number;
   targetLevel?: AthleteLevel;
   userId?: string;
+  subscriptionId?: string;
+  clientName?: string;
+  subscriptionStartDate?: string;
+  subscriptionEndDate?: string;
+  libraryAccessGranted?: boolean;
   notesAr?: string;
   notesEn?: string;
   days: WeeklyPlanDay[];

@@ -29,6 +29,18 @@ export const authService = {
     return data;
   },
 
+  async updateProfile(updates: Record<string, unknown>) {
+    const res = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ action: "UPDATE_PROFILE", ...updates }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to update profile");
+    return data;
+  },
+
   async logout() {
     await fetch("/api/auth", {
       method: "POST",

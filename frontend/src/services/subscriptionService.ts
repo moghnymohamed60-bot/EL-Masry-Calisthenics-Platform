@@ -36,5 +36,16 @@ export const subscriptionService = {
     if (!res.ok) throw new Error("Failed to delete subscription");
     return res.json();
   },
+
+  async renew(payload: Record<string, unknown>) {
+    const res = await fetch("/api/subscriptions/renew", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Failed to renew subscription");
+    return res.json();
+  },
 };
 
