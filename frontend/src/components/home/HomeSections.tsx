@@ -38,19 +38,37 @@ const CHAMPION_GALLERY = [
     src: "/images/coach/image4.jpeg",
     badgeAr: "المركز الثاني 🥈 — كاليستنكس قوة",
     badgeEn: "2ND PLACE 🥈 — CALISTHENICS STRENGTH",
-    titleAr: "تكريم الحكام — MOVE × Cali Coast",
-    titleEn: "Official Award Handover — Ras El Hekma",
-    subtitleAr: "لحظة استلام درع المركز الثاني وجائزة الـ ٢٥,٠٠٠ جنيه في منافسات القوة",
-    subtitleEn: "Official trophy & check presentation with competition judges",
+    titleAr: "المركز الثاني — بطولة Cali Coast للقوة",
+    titleEn: "2nd Place — Cali Coast Strength",
+    subtitleAr: "التتويج بالمركز الثاني وجائزة ٢٥,٠٠٠ جنيه في بطولة Cali Coast للقوة",
+    subtitleEn: "Won 2nd Place in Cali Coast Calisthenics Strength Men (25,000 EGP Prize)",
   },
   {
-    src: "/images/coach/image8.jpeg",
-    badgeAr: "قوة انفجارية ⚡ — ماصل أب ومتوازي بالوزن",
-    badgeEn: "WEIGHTED POWER ⚡ — STRICT BAR WORK",
-    titleAr: "التحكم الكامل والأداء القياسي",
-    titleEn: "Weighted Bar Transition & Strict Lockout",
-    subtitleAr: "التدريب الفعلي بحزام الأوزان لبناء أقصى قوة سحب ودفع",
-    subtitleEn: "High-tension weighted calisthenics conditioning outdoors",
+    src: "/images/coach/image9.jpeg",
+    badgeAr: "المركز الأول 🥇 — الاتحاد المصري لرياضات الشارع",
+    badgeEn: "1ST PLACE 🥇 — EGYFIT FEDERATION",
+    titleAr: "المركز الأول — بطولة EGYFit الرسمية",
+    titleEn: "1st Place — EGYFit Egyptian Fitness Federation",
+    subtitleAr: "التتويج بالمركز الأول والميدالية الذهبية تحت رعاية وزارة الشباب والرياضة والاتحاد المصري",
+    subtitleEn: "Crowned 1st Place Champion at EGYFit (Egyptian Street Workout & Fitness Federation)",
+  },
+  {
+    src: "/images/coach/image10.jpeg",
+    badgeAr: "المركز الثاني 🥈 — جائزة ١٥,٠٠٠ جنيه",
+    badgeEn: "2ND PLACE 🥈 — 15,000 EGP PRIZE",
+    titleAr: "المركز الثاني — بطولة الجمهورية للكاليستنكس (KO Squad)",
+    titleEn: "2nd Place — Egyptian Calisthenics Nationals (Strength)",
+    subtitleAr: "التتويج بالمركز الثاني على مستوى الجمهورية في فئة القوة (Strength Category)",
+    subtitleEn: "Won 2nd Place at the Egyptian Calisthenics Nationals (Strength Category — 15,000 L.E Prize)",
+  },
+  {
+    src: "/images/coach/image11.jpeg",
+    badgeAr: "المركز الأول 🥇 — جائزة ٦,٠٠٠ جنيه",
+    badgeEn: "1ST PLACE 🥇 — 6,000 EGP PRIZE",
+    titleAr: "المركز الأول — بطولة iFLAG BARS للكاليستنكس",
+    titleEn: "1st Place — iFLAG BARS Calisthenics Championship",
+    subtitleAr: "التتويج بالمركز الأول في منافسات الفردي رجال (Solo Men Division) ببطولة iFLAG BARS",
+    subtitleEn: "Crowned 1st Place Winner in Solo Men Division at iFLAG BARS Calisthenics Championship",
   },
 ];
 
@@ -83,41 +101,51 @@ export function HomeSections() {
         </div>
 
         {/* Top Trapezoid Badge — Inspired by Image 5 & 6 */}
-        <div className="relative z-10 flex justify-center">
-          <div className="clip-banner-top bg-brand-blue px-10 py-1.5 shadow-glow">
-            <span className="font-display tracking-[0.25em] text-xs sm:text-sm font-black text-white uppercase">
+        <div className="relative z-10 flex justify-center px-2">
+          <div className="clip-banner-top bg-brand-blue px-4 sm:px-10 py-1.5 shadow-glow max-w-full">
+            <span className="font-display tracking-[0.14em] sm:tracking-[0.25em] text-[10px] sm:text-sm font-black text-white uppercase block text-center truncate">
               EL MASRY CALISTHENICS • MASTER YOUR OWN BODY, DEFY GRAVITY
             </span>
           </div>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-8 sm:pb-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             {/* Hero Text & White/Light-Grey Contrast Panel */}
-            <div className="lg:col-span-7 space-y-6 text-start">
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-brand-grey-mid/30 bg-brand-white text-brand-navy text-xs sm:text-sm font-black tracking-wide shadow-md">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-start">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-brand-grey-mid/30 bg-brand-white text-brand-navy text-[11px] sm:text-sm font-black tracking-wide shadow-md">
                 <Trophy className="w-4 h-4 text-brand-blue shrink-0" />
                 <span>{lang === "ar" ? siteConfig.hero.badgeAr : siteConfig.hero.badgeEn}</span>
               </div>
 
-              <div className="space-y-2">
-                <div className="text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-brand-grey-mid">
+              <div className="space-y-2.5">
+                <div className="text-[11px] sm:text-sm font-black uppercase tracking-[0.18em] sm:tracking-[0.26em] text-brand-accent">
                   {lang === "ar"
-                    ? "القوة تُكتسب بالالتزام • قوّة حقيقية من الصفر"
-                    : "STRENGTH IS EARNED • AUTHENTIC POWER"}
+                    ? "تحكم في جسدك • امتلك حركتك • قوّة حقيقية من الصفر"
+                    : "CONTROL YOUR BODY • OWN YOUR MOVEMENT • AUTHENTIC POWER"}
                 </div>
-                <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.05]">
+                <h1 className="font-display text-3xl sm:text-6xl lg:text-7xl font-black tracking-tight text-brand-blue drop-shadow-[0_0_28px_rgba(8,142,255,0.35)] leading-[1.1] sm:leading-[1.05]">
                   {lang === "ar" ? siteConfig.hero.titleAr : siteConfig.hero.titleEn}
                 </h1>
+                {/* Signature GRIPORA-style Technical Blue Rule with White + Crosshairs */}
+                <div className="flex items-center gap-2 pt-1 max-w-2xl" aria-hidden="true">
+                  <span className="text-white font-mono text-base font-light leading-none select-none">+</span>
+                  <div className="h-[1px] flex-1 bg-brand-blue/70" />
+                  <span className="text-[9px] sm:text-[10px] font-black tracking-[0.2em] sm:tracking-[0.3em] text-brand-blue uppercase px-1.5 sm:px-2">
+                    STREET CALISTHENICS • NO LIMITS
+                  </span>
+                  <div className="h-[1px] flex-1 bg-brand-blue/70" />
+                  <span className="text-white font-mono text-base font-light leading-none select-none">+</span>
+                </div>
               </div>
 
-              <p className="text-base sm:text-lg text-brand-grey max-w-2xl leading-relaxed font-medium">
+              <p className="text-sm sm:text-lg text-brand-grey max-w-2xl leading-relaxed font-medium">
                 {lang === "ar" ? siteConfig.hero.subtitleAr : siteConfig.hero.subtitleEn}
               </p>
 
               {/* High-Contrast Light Grey & White Program Benefits Strip (Inspired by Image 5) */}
               <div className="rounded-2xl bg-brand-grey text-brand-black p-4 sm:p-5 border-s-8 border-brand-blue shadow-card-dark max-w-2xl">
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <span className="text-xs font-black uppercase tracking-wider text-brand-royal">
                     {lang === "ar" ? "مميزات برنامج التدريب الأونلاين:" : "ONLINE PROGRAM BENEFITS:"}
                   </span>
@@ -125,23 +153,23 @@ export function HomeSections() {
                     Muscles From Nothing
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm font-extrabold text-brand-black">
-                  <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-brand-grey-mid">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm font-extrabold text-brand-black">
+                  <div className="flex items-center gap-2 bg-white px-3 py-2.5 rounded-xl border border-brand-grey-mid">
                     <CheckCircle2 className="w-4 h-4 text-brand-blue shrink-0" />
                     <span>{lang === "ar" ? "برامج من المبتدئ للمحترف" : "Beginner to Pro Programs"}</span>
                   </div>
-                  <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-brand-grey-mid">
+                  <div className="flex items-center gap-2 bg-white px-3 py-2.5 rounded-xl border border-brand-grey-mid">
                     <CheckCircle2 className="w-4 h-4 text-brand-blue shrink-0" />
                     <span>{lang === "ar" ? "تصحيح الأداء أسبوعياً بالفيديو" : "Weekly Video Feedback"}</span>
                   </div>
-                  <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-brand-grey-mid">
+                  <div className="flex items-center gap-2 bg-white px-3 py-2.5 rounded-xl border border-brand-grey-mid">
                     <CheckCircle2 className="w-4 h-4 text-brand-blue shrink-0" />
                     <span>{lang === "ar" ? "لوحة متابعة تطورك" : "Progress Dashboard"}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -149,9 +177,9 @@ export function HomeSections() {
                     setSelectedPlanForQuiz(bestPlan);
                     setIsQuizModalOpen(true);
                   }}
-                  className="px-8 py-4 rounded-2xl bg-brand-blue hover:bg-brand-accent text-white font-black text-base sm:text-lg shadow-glow-lg flex items-center gap-2.5 transition-all transform hover:-translate-y-0.5 border border-white/20"
+                  className="w-full sm:w-auto justify-center px-6 sm:px-8 py-4 rounded-2xl bg-brand-blue hover:bg-brand-accent text-white font-black text-sm sm:text-lg shadow-glow-lg flex items-center gap-2.5 transition-all active:scale-[0.98] border border-white/20"
                 >
-                  <Flame className="w-5 h-5" />
+                  <Flame className="w-5 h-5 shrink-0" />
                   <span>{lang === "ar" ? siteConfig.hero.ctaPrimaryAr : siteConfig.hero.ctaPrimaryEn}</span>
                 </button>
 
@@ -159,9 +187,9 @@ export function HomeSections() {
                   href={directWhatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-4 rounded-2xl bg-white hover:bg-brand-grey text-brand-black font-black text-base flex items-center gap-2.5 transition-all shadow-md"
+                  className="w-full sm:w-auto justify-center px-6 py-4 rounded-2xl bg-white hover:bg-brand-grey text-brand-black font-black text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-md active:scale-[0.98]"
                 >
-                  <MessageCircle className="w-5 h-5 text-brand-blue" />
+                  <MessageCircle className="w-5 h-5 text-brand-blue shrink-0" />
                   <span>{lang === "ar" ? siteConfig.hero.ctaWhatsappAr : siteConfig.hero.ctaWhatsappEn}</span>
                 </a>
               </div>
@@ -414,20 +442,29 @@ export function HomeSections() {
                   : "OFFICIAL CHAMPIONSHIP RECORD & PODIUM GALLERY"}
               </span>
             </div>
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black text-white">
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black text-brand-blue drop-shadow-[0_0_24px_rgba(8,142,255,0.3)]">
               {lang === "ar"
                 ? "إنجازات ومنصات تتويج الكابتن المصري"
                 : "CHAMPIONSHIP PODIUMS & TROPHY CABINET"}
             </h2>
-            <p className="text-sm sm:text-base text-brand-grey">
+            <div className="flex items-center justify-center gap-2 max-w-xl mx-auto py-1" aria-hidden="true">
+              <span className="text-white font-mono text-sm leading-none select-none">+</span>
+              <div className="h-[1px] flex-1 bg-brand-blue/70" />
+              <span className="text-[10px] font-black tracking-[0.28em] text-brand-accent uppercase px-2">
+                MAX STRENGTH • FAST PROGRESSION • PROVEN CHAMPION
+              </span>
+              <div className="h-[1px] flex-1 bg-brand-blue/70" />
+              <span className="text-white font-mono text-sm leading-none select-none">+</span>
+            </div>
+            <p className="text-sm sm:text-base text-white font-medium">
               {lang === "ar"
                 ? "توثيق حقيقي من أرض البطولات الرسمية في مصر (MOVE Beach Competition، Cali Coast Summer Festival، iFlag، EGYFIT)"
                 : "Verified championship victories and podium finishes across Egypt's premier calisthenics competitions."}
             </p>
           </div>
 
-          {/* Real Podium Photo Showcase (Images 2, 3, 4, 8 from the uploaded PDF) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Real Podium Photo Showcase (Images 2, 3, 4 from the uploaded PDF) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {CHAMPION_GALLERY.map((item, idx) => (
               <div
                 key={idx}

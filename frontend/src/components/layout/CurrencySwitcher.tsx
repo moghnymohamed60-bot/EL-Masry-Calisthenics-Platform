@@ -35,15 +35,17 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={lang === "ar" ? "تغيير العملة" : "Select Currency"}
-        className={`flex items-center gap-2 rounded-xl border border-brand-blue/50 bg-brand-black hover:bg-brand-navy hover:border-brand-blue transition-all text-white font-bold shadow-sm ${
-          compact ? "px-3 py-1.5 text-xs sm:text-sm" : "px-4 py-2.5 text-sm"
+        className={`flex items-center gap-1.5 sm:gap-2 rounded-xl border border-brand-blue/50 bg-brand-black hover:bg-brand-navy hover:border-brand-blue transition-all text-white font-bold shadow-sm ${
+          compact ? "px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm" : "px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm"
         }`}
       >
-        <span className="text-base leading-none">{currency.flag}</span>
+        <span className="text-sm sm:text-base leading-none">{currency.flag}</span>
         <span className="font-black tracking-wide text-white">{currency.code}</span>
-        <span className="text-brand-grey text-xs">({currency.symbol})</span>
+        <span className="hidden xs:inline sm:inline text-brand-grey text-[11px] sm:text-xs">
+          ({currency.symbol})
+        </span>
         <ChevronDown
-          className={`w-4 h-4 text-brand-accent transition-transform ${
+          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-accent transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -51,8 +53,8 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
 
       {open && (
         <div
-          className={`absolute z-50 mt-2 w-72 rounded-2xl border-2 border-brand-blue bg-brand-black text-white shadow-glow-lg overflow-hidden ${
-            lang === "ar" ? "left-0" : "right-0"
+          className={`fixed inset-x-3 top-20 sm:absolute sm:inset-x-auto sm:top-auto z-50 sm:mt-2 sm:w-72 rounded-2xl border-2 border-brand-blue bg-brand-black text-white shadow-glow-lg overflow-hidden ${
+            lang === "ar" ? "sm:left-0" : "sm:right-0"
           }`}
         >
           <div className="p-2.5 border-b border-white/15 bg-brand-navy">

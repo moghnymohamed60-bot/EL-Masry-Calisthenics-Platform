@@ -40,6 +40,10 @@ export const authService = {
         level: user.level,
         goal: user.goal,
         quizScore: user.quizScore,
+        age: user.age,
+        heightCm: user.heightCm,
+        weightKg: user.weightKg,
+        photoUrl: user.photoUrl,
       },
     };
   },
@@ -68,26 +72,117 @@ export const authService = {
     const user = db.users.find((u) => u.id === userId);
     if (!user) return null;
 
-    const subscriptions = db.subscriptions.filter(
-      (s) => s.userId === user.id || s.clientEmail.toLowerCase() === user.email.toLowerCase()
-    );
-    const weeklyPlans = db.weeklyPlans.filter(
-      (wp) => wp.userId === user.id || (!wp.userId && wp.targetLevel === user.level)
-    );
+    const getBundleForUser = (u: User) => {
+      const subs = db.subscriptions.filter(
+        (s) => s.userId === u.id || s.clientEmail.toLowerCase() === u.email.toLowerCase()
+      );
+      const subIds = new Set(subs.map((s) => s.id));
+      let plans = db.weeklyPlans.filter(
+        (wp) =>
+          wp.userId === u.id ||
+          (wp.subscriptionId && subIds.has(wp.subscriptionId)) ||
+          (!wp.userId && !wp.subscriptionId && wp.targetLevel === u.level)
+      );
+      if (plans.length === 0) {
+        plans = db.weeklyPlans.filter((wp) => wp.targetLevel === u.level);
+      }
+      if (plans.length === 0 && db.weeklyPlans.length > 0) {
+        plans = [db.weeklyPlans[0]];
+      }
+      return {
+        user: {
+          id: u.id,
+          email: u.email,
+          name: u.name,
+          phone: u.phone,
+          role: u.role,
+          forcePasswordChange: u.forcePasswordChange,
+          level: u.level,
+          goal: u.goal,
+          quizScore: u.quizScore,
+          age: u.age,
+          heightCm: u.heightCm,
+          weightKg: u.weightKg,
+          photoUrl: u.photoUrl,
+        },
+        subscriptions: subs,
+        weeklyPlans: plans,
+      };
+    };
+
+    const currentBundle = getBundleForUser(user);
+    const clientUsers = db.users.filter((u) => u.role === "CLIENT");
+    const clientAccounts = clientUsers.map((cu) => getBundleForUser(cu));
+
     return {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        phone: user.phone,
-        role: user.role,
-        forcePasswordChange: user.forcePasswordChange,
-        level: user.level,
-        goal: user.goal,
-        quizScore: user.quizScore,
-      },
-      subscriptions,
-      weeklyPlans,
+      ...currentBundle,
+      clientAccounts,
+    };
+  },
+
+  updateProfile(userId: string, updates: Partial<User>) {
+    const db = databaseRepository.readState();
+    const user = db.users.find((u) => u.id === userId);
+    if (!user) return null;
+
+    if (updates.name !== undefined && String(updates.name).trim()) {
+      user.name = String(updates.name).trim();
+    }
+    if (updates.email !== undefined && String(updates.email).trim()) {
+      user.email = String(updates.email).trim().toLowerCase();
+    }
+    if (updates.phone !== undefined) {
+      user.phone = String(updates.phone).trim();
+    }
+    if (updates.age !== undefined) {
+      user.age = Number(updates.age) || undefined;
+    }
+    if (updates.heightCm !== undefined) {
+      user.heightCm = Number(updates.heightCm) || undefined;
+    }
+    if (updates.weightKg !== undefined) {
+      user.weightKg = Number(updates.weightKg) || undefined;
+    }
+    if (updates.goal !== undefined) {
+      user.goal = String(updates.goal).trim();
+    }
+    if (updates.injuries !== undefined) {
+      user.injuries = String(updates.injuries).trim();
+    }
+    if (updates.photoUrl !== undefined) {
+      user.photoUrl = String(updates.photoUrl).trim();
+    }
+
+    // Keep active subscriptions clientName/clientPhone/clientEmail/etc. in sync
+    db.subscriptions.forEach((sub) => {
+      if (sub.userId === user.id) {
+        if (updates.name) sub.clientName = user.name;
+        if (updates.phone) sub.clientPhone = user.phone || sub.clientPhone;
+        if (updates.email) sub.clientEmail = user.email;
+        if (updates.age !== undefined) sub.age = user.age;
+        if (updates.heightCm !== undefined) sub.heightCm = user.heightCm;
+        if (updates.weightKg !== undefined) sub.weightKg = user.weightKg;
+        if (updates.goal) sub.goal = user.goal;
+      }
+    });
+
+    databaseRepository.writeState(db);
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      phone: user.phone,
+      role: user.role,
+      forcePasswordChange: user.forcePasswordChange,
+      level: user.level,
+      goal: user.goal,
+      injuries: user.injuries,
+      quizScore: user.quizScore,
+      age: user.age,
+      heightCm: user.heightCm,
+      weightKg: user.weightKg,
+      photoUrl: user.photoUrl,
+      createdAt: user.createdAt,
     };
   },
 };
@@ -217,6 +312,92 @@ export const subscriptionService = {
     return true;
   },
 
+  renewClientSubscription(payload: {
+    subscriptionId?: string;
+    userId?: string;
+    planId: string;
+    currencyCode?: string;
+    exchangeRateUsed?: number;
+    displayedAmount?: number;
+    paymentMethod?: Subscription["paymentMethod"];
+  }) {
+    const db = databaseRepository.readState();
+    const plan =
+      db.pricingPlans.find((p) => p.id === payload.planId || p.slug === payload.planId) ||
+      db.pricingPlans[0];
+
+    let sub = db.subscriptions.find(
+      (s) =>
+        (payload.subscriptionId && s.id === payload.subscriptionId) ||
+        (payload.userId && s.userId === payload.userId)
+    );
+
+    const now = new Date();
+    const addMs = plan.durationMonths * 30 * 24 * 60 * 60 * 1000;
+
+    if (sub) {
+      const currentEnd = new Date(sub.endDate);
+      const baseDate = currentEnd.getTime() > now.getTime() ? currentEnd : now;
+      const nextEnd = new Date(baseDate.getTime() + addMs);
+
+      sub.planId = plan.id;
+      sub.planLabelAr = plan.labelAr;
+      sub.planLabelEn = plan.labelEn;
+      sub.durationMonths = plan.durationMonths;
+      sub.basePriceEgp = plan.priceEgp;
+      if (payload.currencyCode) sub.currencyCode = payload.currencyCode;
+      if (payload.exchangeRateUsed) sub.exchangeRateUsed = payload.exchangeRateUsed;
+      if (payload.displayedAmount) sub.displayedAmount = payload.displayedAmount;
+      if (payload.paymentMethod) sub.paymentMethod = payload.paymentMethod;
+      sub.status = "ACTIVE";
+      sub.endDate = nextEnd.toISOString();
+      sub.notes = `Renewed (${plan.labelEn}) on ${now.toISOString().slice(0, 10)}`;
+
+      // Also update linked weekly plans endDate
+      db.weeklyPlans.forEach((wp) => {
+        if (wp.subscriptionId === sub!.id || (sub!.userId && wp.userId === sub!.userId)) {
+          wp.subscriptionEndDate = sub!.endDate;
+        }
+      });
+
+      databaseRepository.writeState(db);
+      return sub;
+    }
+
+    const user = db.users.find((u) => u.id === payload.userId) || db.users[1] || db.users[0];
+    const newSub: Subscription = {
+      id: `sub-${Date.now()}`,
+      userId: user.id,
+      clientName: user.name,
+      clientPhone: user.phone || "+201000000000",
+      clientEmail: user.email,
+      age: user.age,
+      heightCm: user.heightCm,
+      weightKg: user.weightKg,
+      goal: user.goal || "Master Calisthenics Skills",
+      assessedLevel: user.level || "INTERMEDIATE",
+      quizScore: user.quizScore || 50,
+      quizAnswers: {},
+      planId: plan.id,
+      planLabelEn: plan.labelEn,
+      planLabelAr: plan.labelAr,
+      durationMonths: plan.durationMonths,
+      basePriceEgp: plan.priceEgp,
+      currencyCode: payload.currencyCode || "EGP",
+      exchangeRateUsed: payload.exchangeRateUsed || 1,
+      displayedAmount: payload.displayedAmount || plan.priceEgp,
+      paymentMethod: payload.paymentMethod || "INSTAPAY",
+      status: "ACTIVE",
+      startDate: now.toISOString(),
+      endDate: new Date(now.getTime() + addMs).toISOString(),
+      notes: "Renewed from Client Portal",
+      createdAt: now.toISOString(),
+    };
+    db.subscriptions.unshift(newSub);
+    databaseRepository.writeState(db);
+    return newSub;
+  },
+
   exportSubscriptionsCsv(): string {
     const db = databaseRepository.readState();
     const headers = [
@@ -282,6 +463,11 @@ export const weeklyPlanService = {
       weekNumber: Number(payload.weekNumber || 1),
       targetLevel: payload.targetLevel || "BEGINNER",
       userId: payload.userId,
+      subscriptionId: payload.subscriptionId,
+      clientName: payload.clientName,
+      subscriptionStartDate: payload.subscriptionStartDate,
+      subscriptionEndDate: payload.subscriptionEndDate,
+      libraryAccessGranted: payload.libraryAccessGranted ?? true,
       notesAr: payload.notesAr || "",
       notesEn: payload.notesEn || "",
       days: payload.days || [],

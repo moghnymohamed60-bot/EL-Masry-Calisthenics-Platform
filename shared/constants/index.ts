@@ -71,15 +71,13 @@ export const BASE_PRICING_PLANS: PricingPlan[] = [
       "متابعة أسبوعية مباشرة على واتساب مع الكابتن المصري",
       "جدول تدريبي مخصص يتطور معك كل أسبوعين",
       "وصول كامل لمكتبة التمارين مع فيديوهات الشرح التفصيلية",
-      "توفير ٢٥٪ مقارنة بالاشتراك الشهري",
-      "إرشادات تغذية واستشفاء عضلي مخصصة"
+      "توفير ٢٥٪ مقارنة بالاشتراك الشهري"
     ],
     featuresEn: [
       "Weekly follow-up on WhatsApp directly with EL Masry",
       "A structured training plan personalized to your goals & level",
       "Full access to the exercise library with explanation videos",
-      "Save 25% compared to monthly billing",
-      "Personalized nutrition & recovery guidelines"
+      "Save 25% compared to monthly billing"
     ],
     active: true
   },
@@ -98,14 +96,12 @@ export const BASE_PRICING_PLANS: PricingPlan[] = [
       "متابعة أسبوعية مباشرة على واتساب مع الكابتن المصري",
       "جدول تدريبي مخصص ومقسم لمراحل بناء القوة والمهارات",
       "وصول كامل لمكتبة التمارين مع فيديوهات الشرح التفصيلية",
-      "خطة تغذية متكاملة لبناء العضلات أو التنشيف",
       "تقييم شامل للمستوى كل شهر وتحديث الأهداف"
     ],
     featuresEn: [
       "Weekly follow-up on WhatsApp directly with EL Masry",
       "A structured training plan personalized to your goals & level",
       "Full access to the exercise library with explanation videos",
-      "Complete nutrition macros blueprint for muscle gain or shred",
       "Monthly level re-assessment and skill progression updates"
     ],
     active: true
