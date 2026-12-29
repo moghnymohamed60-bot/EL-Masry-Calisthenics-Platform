@@ -1,18 +1,28 @@
-import { databaseRepository } from "../src/storage/databaseRepository";
+import { randomBytes } from "crypto";
+import { env } from "../src/config/env";
+import { ensureAdmin, seedContent, seedDemoClients } from "../src/seed";
+import { prisma } from "../src/storage/prisma";
 
 async function main() {
-  console.log("🌱 Seeding EL Masry Calisthenics MySQL / Storage Repository...");
-  const db = databaseRepository.seedDatabase();
-  console.log(`✅ Seeded ${db.currencies.length} currencies (USD + 21 Arab currencies)`);
-  console.log(`✅ Seeded ${db.pricingPlans.length} pricing plans`);
-  console.log(`✅ Seeded ${db.exercises.length} calisthenics exercises with explanation videos`);
-  console.log(`✅ Seeded ${db.quizConfig.questions.length} level assessment quiz questions`);
-  console.log(`✅ Seeded default Admin: admin@elmasry.com / ElMasry@2026 (forcePasswordChange=true)`);
-  console.log(`✅ Seeded demo Client: karim@example.com / Client@2026`);
+  console.log((await seedContent()) ? "Site content created." : "Site content already exists, left as it is.");
+
+  const admin = await ensureAdmin();
+  if (admin === "created") console.log(`Admin created: ${env.ADMIN_EMAIL} (password change required at first login).`);
+  if (admin === "exists") console.log("An admin already exists, left as it is.");
+  if (admin === "missing-settings") {
+    console.warn("No admin exists. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env, then run this again.");
+  }
+
+  if (env.SEED_DEMO_DATA) {
+    const password = randomBytes(9).toString("base64url");
+    const emails = await seedDemoClients(password);
+    console.log(`Demo clients: ${emails.join(", ")}. Password for newly created ones: ${password}`);
+  }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
-
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

@@ -76,3 +76,9 @@ export function formatCurrencyPrice(
   }
 }
 
+
+/** The monthly share of a plan's price, precise enough for currencies with small amounts. */
+export function pricePerMonth(total: number, months: number): number {
+  const value = total / months;
+  return value >= 100 ? Math.round(value) : Math.round(value * 100) / 100;
+}

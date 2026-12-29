@@ -1,238 +1,264 @@
-/**
- * backend/src/routes/index.ts
- * HTTP Endpoints: auth, subscriptions, quiz, plans, exercises, content, media, currencies, dashboard.
- * Routes only define endpoints and delegate business logic to backend/src/services.
- */
-import { Router, Request, Response } from "express";
+/** HTTP endpoints. Routes check access and input, then hand over to backend/src/services. */
+import express, { Router, type Response } from "express";
 import {
-  AUTH_COOKIE_NAME,
-  signToken,
-  optionalAuth,
-  requireAuth,
+  ChangePasswordSchema,
+  ForgotPasswordSchema,
+  LoginSchema,
+  RenewSubscriptionSchema,
+  ResetPasswordSchema,
+  SignupSubscriptionSchema,
+  SiteUpdateSchema,
+  UpdateProfileSchema,
+  UpdateSubscriptionSchema,
+  WeeklyPlanSchema,
+} from "../../../shared/schemas";
+import {
+  limits,
+  loadUser,
   requireAdmin,
-  rateLimitMiddleware,
+  requireAuth,
+  requireSameOrigin,
+  requireSession,
+  route,
   validateBody,
 } from "../middleware";
-import {
-  authService,
-  subscriptionService,
-  weeklyPlanService,
-  currencyExchangeService,
-  cmsContentService,
-} from "../services";
-import { mediaStorageAdapter } from "../storage/mediaStorageAdapter";
-import { SignupSubscriptionSchema } from "../../../shared/schemas";
+import * as auth from "../services/authService";
+import * as emails from "../services/emailService";
+import * as site from "../services/siteService";
+import * as subscriptions from "../services/subscriptionService";
+import * as weeklyPlans from "../services/weeklyPlanService";
+import { prisma } from "../storage/prisma";
+import { storeUpload } from "../storage/uploads";
+import { HttpError } from "../utils/errors";
+import { SESSION_COOKIE, sessionCookieOptions, sessionMaxAge } from "../utils/session";
 
 export const apiRouter = Router();
 
-// 1. AUTH ROUTES (/api/auth)
-apiRouter.get("/auth", optionalAuth, (req: Request, res: Response) => {
-  if (!req.user) {
-    return res.json({ user: null });
-  }
-  const profile = authService.getProfileWithPlans(req.user.userId);
-  if (!profile) {
-    return res.json({ user: null });
-  }
-  return res.json(profile);
-});
-
-apiRouter.post("/auth", rateLimitMiddleware(10, 60_000), async (req: Request, res: Response) => {
-  const { action, email, password, newPassword } = req.body;
-
-  if (action === "LOGOUT") {
-    res.clearCookie(AUTH_COOKIE_NAME, { path: "/" });
-    return res.json({ success: true });
-  }
-
-  if (action === "UPDATE_PROFILE") {
-    return optionalAuth(req, res, async () => {
-      if (!req.user) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-      const updatedUser = authService.updateProfile(req.user.userId, req.body);
-      if (!updatedUser) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      const token = await signToken({
-        userId: updatedUser.id,
-        email: updatedUser.email,
-        name: updatedUser.name,
-        role: updatedUser.role,
-        forcePasswordChange: updatedUser.forcePasswordChange,
-      });
-      res.cookie(AUTH_COOKIE_NAME, token, {
-        httpOnly: true,
-        path: "/",
-        sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
-      return res.json({ success: true, token, user: updatedUser });
-    });
-  }
-
-  if (action === "CHANGE_PASSWORD") {
-    const authHeader = req.headers.authorization;
-    const cookieHeader = req.headers.cookie;
-    if (!authHeader && !cookieHeader) {
-      return res.status(401).json({ error: "Not authenticated" });
+// Before the rate limit, so a busy address cannot make the hosting platform restart the app.
+apiRouter.get(
+  "/health",
+  route(async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ status: "ok" });
+    } catch {
+      res.status(503).json({ status: "database unavailable" });
     }
-    return optionalAuth(req, res, async () => {
-      if (!req.user) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-      if (!newPassword || String(newPassword).length < 6) {
-        return res.status(400).json({ error: "Password must be at least 6 characters" });
-      }
-      const updated = await authService.changePassword(req.user.userId, String(newPassword));
-      if (!updated) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      res.cookie(AUTH_COOKIE_NAME, updated.token, {
-        httpOnly: true,
-        path: "/",
-        sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
-      return res.json({ success: true, token: updated.token, user: updated.user });
-    });
-  }
+  })
+);
 
-  const result = await authService.login(String(email || ""), String(password || ""));
-  if (!result) {
-    return res.status(401).json({ error: "Invalid email or password" });
-  }
-
-  res.cookie(AUTH_COOKIE_NAME, result.token, {
-    httpOnly: true,
-    path: "/",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
-
-  return res.json({
-    success: true,
-    token: result.token,
-    user: result.user,
-  });
+apiRouter.use((_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
 });
+apiRouter.use(limits.api, requireSameOrigin, loadUser);
 
-// 2. CONTENT & SITE BUNDLE ROUTES (/api/site & /api/content)
-apiRouter.get("/site", (_req: Request, res: Response) => {
-  return res.json(cmsContentService.getPublicSiteBundle());
-});
+const json = express.json({ limit: "100kb" });
+/** Site content and weekly plans can be long. Only admins get this limit. */
+const largeJson = express.json({ limit: "3mb" });
 
-apiRouter.put("/site", requireAuth, requireAdmin, (req: Request, res: Response) => {
-  const db = cmsContentService.updateSiteBundle(req.body);
-  return res.json({ success: true, db });
-});
+const setSession = (res: Response, token: string) =>
+  res.cookie(SESSION_COOKIE, token, { ...sessionCookieOptions, maxAge: sessionMaxAge });
 
-// 3. SUBSCRIPTIONS ROUTES (/api/subscriptions)
-apiRouter.get("/subscriptions", requireAuth, requireAdmin, (_req: Request, res: Response) => {
-  return res.json(subscriptionService.getAllSubscriptionsAndClients());
-});
+// ---------- Account ----------
+apiRouter.get(
+  "/auth",
+  route(async (req, res) => res.json(req.user ? await auth.getSession(req.user.id) : { user: null }))
+);
 
-apiRouter.get("/subscriptions/export/csv", requireAuth, requireAdmin, (_req: Request, res: Response) => {
-  const csv = subscriptionService.exportSubscriptionsCsv();
-  res.setHeader("Content-Type", "text/csv; charset=utf-8");
-  res.setHeader("Content-Disposition", 'attachment; filename="subscriptions.csv"');
-  return res.send(csv);
+apiRouter.post(
+  "/auth/login",
+  json,
+  limits.loginByIp,
+  limits.loginByEmail,
+  validateBody(LoginSchema),
+  route(async (req, res) => {
+    const { token, user } = await auth.login(req.body.email, req.body.password);
+    setSession(res, token);
+    res.json({ user });
+  })
+);
+
+apiRouter.post("/auth/logout", (_req, res) => {
+  res.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+  res.json({ success: true });
 });
 
 apiRouter.post(
-  "/subscriptions",
-  validateBody(SignupSubscriptionSchema),
-  (req: Request, res: Response) => {
-    const created = subscriptionService.createSubscription(req.body);
-    return res.json({
-      success: true,
-      subscription: created.subscription,
-      clientEmail: created.clientEmail,
-    });
-  }
+  "/auth/password",
+  requireSession,
+  limits.account,
+  json,
+  validateBody(ChangePasswordSchema),
+  route(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const { token, user } = await auth.changePassword(req.user!.id, currentPassword, newPassword);
+    setSession(res, token);
+    res.json({ user });
+  })
 );
 
-apiRouter.post("/subscriptions/renew", requireAuth, (req: Request, res: Response) => {
-  const renewed = subscriptionService.renewClientSubscription({
-    ...req.body,
-    userId: req.body.userId || req.user?.userId,
-  });
-  return res.json({ success: true, subscription: renewed });
-});
+apiRouter.post(
+  "/auth/profile",
+  requireAuth,
+  limits.account,
+  json,
+  validateBody(UpdateProfileSchema),
+  route(async (req, res) => res.json({ user: await auth.updateProfile(req.user!.id, req.body) }))
+);
 
-apiRouter.patch("/subscriptions", requireAuth, requireAdmin, (req: Request, res: Response) => {
-  const updated = subscriptionService.updateSubscription(String(req.body.id), req.body);
-  if (!updated) {
-    return res.status(404).json({ error: "Subscription not found" });
-  }
-  return res.json({ success: true, subscription: updated });
-});
+apiRouter.post(
+  "/auth/forgot",
+  json,
+  limits.passwordReset,
+  limits.resetByEmail,
+  validateBody(ForgotPasswordSchema),
+  route(async (req, res) => {
+    // Answered before the lookup, so the response time does not reveal who has an account.
+    res.json({ success: true });
+    await auth
+      .requestPasswordReset(req.body.email)
+      .catch((error) => console.error("[auth] password reset request failed:", error));
+  })
+);
 
-apiRouter.delete("/subscriptions", requireAuth, requireAdmin, (req: Request, res: Response) => {
-  const id = String(req.query.id || "");
-  if (!id) {
-    return res.status(400).json({ error: "Missing id parameter" });
-  }
-  subscriptionService.deleteSubscription(id);
-  return res.json({ success: true });
-});
+apiRouter.post(
+  "/auth/reset",
+  json,
+  limits.passwordReset,
+  validateBody(ResetPasswordSchema),
+  route(async (req, res) => {
+    await auth.resetPassword(req.body.token, req.body.password);
+    res.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+    res.json({ success: true });
+  })
+);
 
-// 4. WEEKLY WORKOUT PLANS ROUTES (/api/weekly-plans & /api/plans)
-apiRouter.get("/weekly-plans", (_req: Request, res: Response) => {
-  return res.json({ weeklyPlans: weeklyPlanService.getAllWeeklyPlans() });
-});
+// ---------- Public site ----------
+apiRouter.get(
+  "/site",
+  route(async (_req, res) => res.json(await site.getPublicBundle()))
+);
 
-apiRouter.post("/weekly-plans", requireAuth, requireAdmin, (req: Request, res: Response) => {
-  const saved = weeklyPlanService.saveWeeklyPlan(req.body);
-  return res.json({ success: true, weeklyPlan: saved });
-});
+// ---------- Subscriptions ----------
+apiRouter.post(
+  "/subscriptions",
+  json,
+  limits.signup,
+  validateBody(SignupSubscriptionSchema),
+  route(async (req, res) => {
+    const { token, user, subscription } = await subscriptions.signUp(req.body);
+    setSession(res, token);
+    res.status(201).json({ user, subscription });
+  })
+);
 
-apiRouter.delete("/weekly-plans", requireAuth, requireAdmin, (req: Request, res: Response) => {
-  const id = String(req.query.id || "");
-  if (!id) return res.status(400).json({ error: "Missing id" });
-  weeklyPlanService.deleteWeeklyPlan(id);
-  return res.json({ success: true });
-});
+apiRouter.post(
+  "/subscriptions/renew",
+  requireAuth,
+  limits.account,
+  json,
+  validateBody(RenewSubscriptionSchema),
+  route(async (req, res) => {
+    res.json({ subscription: await subscriptions.requestRenewal(req.user!.id, req.body) });
+  })
+);
 
-// 5. CURRENCIES & EXCHANGE RATE SYNC (/api/currencies/sync)
-apiRouter.post("/currencies/sync", requireAuth, requireAdmin, async (_req: Request, res: Response) => {
-  const result = await currencyExchangeService.syncExchangeRates();
-  return res.json({ success: true, ...result });
-});
+// ---------- Uploads ----------
+apiRouter.post(
+  "/media/upload",
+  requireAuth,
+  limits.account,
+  route(async (req, res) => {
+    const kind = req.query.kind === "video" ? "video" : "image";
+    if (kind === "video" && req.user!.role !== "ADMIN") {
+      throw new HttpError(403, "Only the coach can upload videos");
+    }
+    try {
+      res.status(201).json({ url: await storeUpload(req, kind, Number(req.headers["content-length"])) });
+    } catch (error) {
+      // The rest of a refused upload is not read.
+      res.setHeader("Connection", "close");
+      throw error;
+    }
+  })
+);
 
-// 6. EXERCISES, QUIZ, MEDIA & DASHBOARD ANALYTICS ROUTES
-apiRouter.get("/exercises", (_req: Request, res: Response) => {
-  return res.json({ exercises: cmsContentService.getPublicSiteBundle().exercises });
-});
+// ---------- Admin ----------
+const admin = Router();
+apiRouter.use("/admin", requireAdmin, admin);
 
-apiRouter.get("/exercises/download", (req: Request, res: Response) => {
-  const slug = String(req.query.slug || "exercise");
-  const step = String(req.query.step || "1");
-  const title = String(req.query.title || `${slug}-part-${step}`);
-  const safeFilename = `${title.replace(/[^a-zA-Z0-9_-]+/g, "-")}.mp4`;
+admin.get("/site", route(async (_req, res) => res.json(await site.getSiteBundle())));
+admin.put(
+  "/site",
+  largeJson,
+  validateBody(SiteUpdateSchema),
+  route(async (req, res) => res.json(await site.updateSite(req.body)))
+);
+admin.post(
+  "/currencies/sync",
+  route(async (_req, res) => res.json(await site.syncExchangeRates()))
+);
 
-  // Minimal valid MP4 (ftyp + moov header box) so browser saves a real .mp4 file offline
-  const minimalMp4Base64 =
-    "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAu1tZGF0AAACrgYF//+q3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE0OCByMjc5NSA2YThhOWI2IC0gSC4yNjQvTVBFRy00 AVCIGNvZGVjIC0gQ29weXJpZ2h0IDIwMDMtMjAxNyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDExMyBtZT1oZXggc3VibWU9NyBwcyk9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTEyIGxvb2thaGVhZF90aHJlYWRzPTIgc2xpY2VkX3RocmVhZHM9MCBubz0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0yNSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWcrfTAgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAw";
-  const buffer = Buffer.from(minimalMp4Base64, "base64");
+admin.get(
+  "/subscriptions",
+  route(async (_req, res) => res.json(await subscriptions.listSubscriptions()))
+);
+admin.get(
+  "/subscriptions/export",
+  route(async (_req, res) => {
+    const date = new Date().toISOString().slice(0, 10);
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="subscriptions-${date}.csv"`);
+    res.send(await subscriptions.exportSubscriptionsCsv());
+  })
+);
+admin.patch(
+  "/subscriptions",
+  json,
+  validateBody(UpdateSubscriptionSchema),
+  route(async (req, res) => {
+    res.json({ subscription: await subscriptions.updateSubscription(req.body) });
+  })
+);
+admin.delete(
+  "/subscriptions/:id",
+  route(async (req, res) => {
+    await subscriptions.deleteSubscription(req.params.id);
+    res.json({ success: true });
+  })
+);
 
-  res.setHeader("Content-Type", "video/mp4");
-  res.setHeader("Content-Disposition", `attachment; filename="${safeFilename}"`);
-  res.setHeader("Content-Length", buffer.length);
-  return res.send(buffer);
-});
+admin.get(
+  "/clients/:id",
+  route(async (req, res) => res.json(await auth.getClientBundle(req.params.id)))
+);
 
-apiRouter.get("/quiz", (_req: Request, res: Response) => {
-  return res.json({ quizConfig: cmsContentService.getPublicSiteBundle().quizConfig });
-});
+admin.post(
+  "/weekly-plans",
+  largeJson,
+  validateBody(WeeklyPlanSchema),
+  route(async (req, res) => res.json({ weeklyPlan: await weeklyPlans.saveWeeklyPlan(req.body) }))
+);
+admin.delete(
+  "/weekly-plans/:id",
+  route(async (req, res) => {
+    await weeklyPlans.deleteWeeklyPlan(req.params.id);
+    res.json({ success: true });
+  })
+);
 
-apiRouter.post("/media/upload", requireAuth, requireAdmin, async (req: Request, res: Response) => {
-  const { url, mimeType } = req.body;
-  const stored = await mediaStorageAdapter.storeMediaReference(String(url || ""), mimeType);
-  return res.json({ success: true, media: stored });
-});
+admin.get("/emails", route(async (_req, res) => res.json(await emails.listEmails())));
+admin.post(
+  "/emails/test",
+  route(async (req, res) => res.json(await emails.sendTestEmail(req.user!)))
+);
+admin.post(
+  "/emails/:id/retry",
+  route(async (req, res) => {
+    await emails.retry(req.params.id);
+    res.json({ success: true });
+  })
+);
 
-apiRouter.get("/dashboard", requireAuth, requireAdmin, (_req: Request, res: Response) => {
-  return res.json(cmsContentService.getDashboardStats());
-});
-
+apiRouter.use((_req, _res, next) => next(new HttpError(404, "Not found")));

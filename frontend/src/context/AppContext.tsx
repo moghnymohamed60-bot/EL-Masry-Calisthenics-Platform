@@ -1,36 +1,16 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import {
-  CurrencyConfig,
-  PricingPlan,
-  Exercise,
-  QuizConfig,
-  Transformation,
-  SiteContent,
-} from "../../../shared/types";
-import { SUPPORTED_CURRENCIES, BASE_PRICING_PLANS } from "../../../shared/constants";
-import {
-  INITIAL_SITE_CONFIG,
-  INITIAL_EXERCISES,
-  INITIAL_QUIZ_CONFIG,
-  INITIAL_TRANSFORMATIONS,
-} from "../../../backend/src/data/seedData";
-import { siteService } from "../services/siteService";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { CurrencyConfig, Locale, PricingPlan, SiteBundle } from "../../../shared/types";
+import { api } from "../lib/api";
 import arTranslations from "../locales/ar.json";
 import enTranslations from "../locales/en.json";
 
-interface AppContextType {
-  lang: "ar" | "en";
-  setLang: (lang: "ar" | "en") => void;
+interface AppContextType extends SiteBundle {
+  lang: Locale;
+  setLang: (lang: Locale) => void;
   dir: "rtl" | "ltr";
   t: typeof arTranslations;
   currency: CurrencyConfig;
   setCurrencyByCode: (code: string) => void;
-  currencies: CurrencyConfig[];
-  siteConfig: SiteContent;
-  pricingPlans: PricingPlan[];
-  exercises: Exercise[];
-  quizConfig: QuizConfig;
-  transformations: Transformation[];
   refreshSiteData: () => Promise<void>;
   selectedPlanForQuiz: PricingPlan | null;
   setSelectedPlanForQuiz: (plan: PricingPlan | null) => void;
@@ -40,111 +20,116 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<"ar" | "en">("ar");
-  const [currencies, setCurrencies] = useState<CurrencyConfig[]>(SUPPORTED_CURRENCIES);
-  const [currencyCode, setCurrencyCode] = useState<string>("EGP");
-  const [siteConfig, setSiteConfig] = useState<SiteContent>(INITIAL_SITE_CONFIG);
-  const [pricingPlans, setPricingPlans] = useState<PricingPlan[]>(BASE_PRICING_PLANS);
-  const [exercises, setExercises] = useState<Exercise[]>(INITIAL_EXERCISES);
-  const [quizConfig, setQuizConfig] = useState<QuizConfig>(INITIAL_QUIZ_CONFIG);
-  const [transformations, setTransformations] = useState<Transformation[]>(INITIAL_TRANSFORMATIONS);
+/** Storage can be blocked by the browser. The site then just forgets the choice. */
+function readStored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function store(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Nothing to do.
+  }
+}
 
+/** The server embeds the content in the page. The development server does not. */
+function readEmbeddedSite(): SiteBundle | null {
+  const element = document.getElementById("site-data");
+  return element?.textContent ? JSON.parse(element.textContent) : null;
+}
+
+function applyLanguage(lang: Locale) {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Locale>(() => {
+    const initial = readStored("elmasry_lang") === "en" ? "en" : "ar";
+    applyLanguage(initial);
+    return initial;
+  });
+  const [site, setSite] = useState<SiteBundle | null>(readEmbeddedSite);
+  const [failed, setFailed] = useState(false);
+  const [currencyCode, setCurrencyCode] = useState(() => readStored("elmasry_currency"));
   const [selectedPlanForQuiz, setSelectedPlanForQuiz] = useState<PricingPlan | null>(null);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
 
-  const refreshSiteData = async () => {
+  const refreshSiteData = useCallback(async () => {
     try {
-      const data = await siteService.fetchPublicBundle();
-      if (data.siteConfig) setSiteConfig(data.siteConfig);
-      if (data.pricingPlans) setPricingPlans(data.pricingPlans);
-      if (data.currencies && data.currencies.length > 0) {
-        setCurrencies(data.currencies);
-        const def = data.currencies.find((c: CurrencyConfig) => c.isDefault && c.enabled);
-        const savedCurr = localStorage.getItem("elmasry_currency");
-        if (!savedCurr && def) {
-          setCurrencyCode(def.code);
-        }
-      }
-      if (data.exercises) setExercises(data.exercises);
-      if (data.quizConfig) setQuizConfig(data.quizConfig);
-      if (data.transformations) setTransformations(data.transformations);
+      setSite(await api.site());
+      setFailed(false);
     } catch {
-      // Fallback to seeded initial constants
+      setFailed(true);
     }
-  };
-
-  useEffect(() => {
-    const savedLang = localStorage.getItem("elmasry_lang") as "ar" | "en" | null;
-    if (savedLang === "ar" || savedLang === "en") {
-      setLangState(savedLang);
-      document.documentElement.lang = savedLang;
-      document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
-    } else {
-      document.documentElement.lang = "ar";
-      document.documentElement.dir = "rtl";
-    }
-
-    const savedCurr = localStorage.getItem("elmasry_currency");
-    if (savedCurr) {
-      setCurrencyCode(savedCurr);
-    }
-
-    refreshSiteData();
   }, []);
 
-  const setLang = (newLang: "ar" | "en") => {
-    setLangState(newLang);
-    localStorage.setItem("elmasry_lang", newLang);
-    document.documentElement.lang = newLang;
-    document.documentElement.dir = newLang === "ar" ? "rtl" : "ltr";
-  };
+  useEffect(() => {
+    if (!site) void refreshSiteData();
+  }, [site, refreshSiteData]);
 
-  const setCurrencyByCode = (code: string) => {
-    setCurrencyCode(code);
-    localStorage.setItem("elmasry_currency", code);
-  };
+  const value = useMemo<AppContextType | null>(() => {
+    if (!site) return null;
+    const currency =
+      site.currencies.find((c) => c.code === currencyCode) ??
+      site.currencies.find((c) => c.isDefault) ??
+      site.currencies[0];
+    return {
+      ...site,
+      lang,
+      dir: lang === "ar" ? "rtl" : "ltr",
+      t: lang === "ar" ? arTranslations : enTranslations,
+      setLang: (next) => {
+        setLangState(next);
+        applyLanguage(next);
+        store("elmasry_lang", next);
+      },
+      currency,
+      setCurrencyByCode: (code) => {
+        setCurrencyCode(code);
+        store("elmasry_currency", code);
+      },
+      refreshSiteData,
+      selectedPlanForQuiz,
+      setSelectedPlanForQuiz,
+      isQuizModalOpen,
+      setIsQuizModalOpen,
+    };
+  }, [site, lang, currencyCode, refreshSiteData, selectedPlanForQuiz, isQuizModalOpen]);
 
-  const enabledCurrencies = currencies.filter((c) => c.enabled);
-  const activeCurrency =
-    enabledCurrencies.find((c) => c.code === currencyCode) ||
-    enabledCurrencies.find((c) => c.isDefault) ||
-    SUPPORTED_CURRENCIES[0];
-
-  const t = lang === "ar" ? arTranslations : enTranslations;
-
-  return (
-    <AppContext.Provider
-      value={{
-        lang,
-        setLang,
-        dir: lang === "ar" ? "rtl" : "ltr",
-        t,
-        currency: activeCurrency,
-        setCurrencyByCode,
-        currencies: enabledCurrencies,
-        siteConfig,
-        pricingPlans,
-        exercises,
-        quizConfig,
-        transformations,
-        refreshSiteData,
-        selectedPlanForQuiz,
-        setSelectedPlanForQuiz,
-        isQuizModalOpen,
-        setIsQuizModalOpen,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
-  );
+  if (!value) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center" role="status">
+        <p className="font-bold">
+          {failed
+            ? lang === "ar"
+              ? "تعذر تحميل الموقع. تأكد من اتصالك بالإنترنت."
+              : "The site could not be loaded. Check your connection."
+            : lang === "ar"
+              ? "جاري التحميل..."
+              : "Loading..."}
+        </p>
+        {failed && (
+          <button
+            type="button"
+            onClick={() => void refreshSiteData()}
+            className="px-6 py-3 rounded-xl bg-blue-600 font-black"
+          >
+            {lang === "ar" ? "إعادة المحاولة" : "Try again"}
+          </button>
+        )}
+      </div>
+    );
+  }
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {
   const context = useContext(AppContext);
-  if (!context) {
-    throw new Error("useApp must be used within an AppProvider");
-  }
+  if (!context) throw new Error("useApp must be used within an AppProvider");
   return context;
 }
-

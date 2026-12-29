@@ -1,4 +1,4 @@
-import { AthleteLevel } from "../types";
+import { AthleteLevel, QuizConfig } from "../types";
 import { QUIZ_LEVEL_THRESHOLDS } from "../constants";
 
 /**
@@ -25,3 +25,21 @@ export function classifyAthleteLevel(
   return "BEGINNER";
 }
 
+
+/**
+ * Scores answers given as question id -> index of the chosen option. Returns
+ * null when a question is unanswered or an index does not exist, so a request
+ * cannot invent its own points.
+ */
+export function scoreQuizAnswers(
+  questions: QuizConfig["questions"],
+  answers: Record<string, number>
+): number | null {
+  const points: Record<string, number> = {};
+  for (const question of questions) {
+    const option = question.options[answers[question.id]];
+    if (!option) return null;
+    points[question.id] = option.points;
+  }
+  return calculateQuizTotalScore(points);
+}

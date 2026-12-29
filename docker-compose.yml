@@ -1,0 +1,66 @@
+# A complete server: the site, its database and automatic HTTPS.
+# Settings come from .env, see .env.example and backend.md/storage-and-deployment.md
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://elmasry:${MYSQL_PASSWORD:?set it in .env}@db:3306/elmasry_calisthenics
+      JWT_SECRET: ${JWT_SECRET:?set it in .env}
+      APP_URL: https://${DOMAIN:?set it in .env}
+      TRUST_PROXY: 1
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NOTIFY_EMAIL: ${ADMIN_NOTIFY_EMAIL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+    volumes:
+      - uploads:/data/uploads
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: elmasry_calisthenics
+      MYSQL_USER: elmasry
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set it in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      # Over TCP, because the temporary server of the first start listens only on its socket.
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u elmasry -p\"$$MYSQL_PASSWORD\" -e 'SELECT 1' elmasry_calisthenics"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set it in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  database:
+  uploads:
+  caddy_data:
+  caddy_config:
