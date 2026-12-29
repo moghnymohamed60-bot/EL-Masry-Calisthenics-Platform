@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
+import { label, LEVELS, whatsappLink } from "../../lib/format";
+import { Modal } from "../ui/Modal";
+import { VideoPlayer } from "../ui/VideoPlayer";
 import {
   Trophy,
   Flame,
@@ -13,6 +16,8 @@ import {
   CheckCircle2,
   ShieldCheck,
   Dumbbell,
+  Play,
+  X,
 } from "lucide-react";
 
 const CHAMPION_GALLERY = [
@@ -72,6 +77,20 @@ const CHAMPION_GALLERY = [
   },
 ];
 
+function CloseButton({ onClick }: { onClick: () => void }) {
+  const { lang } = useApp();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={lang === "ar" ? "إغلاق" : "Close"}
+      className="absolute top-0 end-0 m-0 p-2.5 rounded-xl bg-white text-brand-black hover:bg-brand-grey z-10"
+    >
+      <X className="w-5 h-5" />
+    </button>
+  );
+}
+
 export function HomeSections() {
   const {
     lang,
@@ -83,9 +102,9 @@ export function HomeSections() {
   } = useApp();
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [selectedGalleryImg, setSelectedGalleryImg] = useState<string | null>(null);
-  const waNumber = (siteConfig.contact?.whatsappNumber || "201099999999").replace(/\D/g, "");
-  const directWhatsappLink = `https://wa.me/${waNumber}`;
+  const [selectedPhoto, setSelectedPhoto] = useState<(typeof CHAMPION_GALLERY)[number] | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<{ url: string; title: string } | null>(null);
+  const directWhatsappLink = whatsappLink(siteConfig.contact.whatsappNumber);
 
   return (
     <>
@@ -102,7 +121,7 @@ export function HomeSections() {
 
         {/* Top Trapezoid Badge — Inspired by Image 5 & 6 */}
         <div className="relative z-10 flex justify-center px-2">
-          <div className="clip-banner-top bg-brand-blue px-4 sm:px-10 py-1.5 shadow-glow max-w-full">
+          <div className="clip-banner-top bg-blue-600 px-4 sm:px-10 py-1.5 shadow-glow max-w-full">
             <span className="font-display tracking-[0.14em] sm:tracking-[0.25em] text-[10px] sm:text-sm font-black text-white uppercase block text-center truncate">
               EL MASRY CALISTHENICS • MASTER YOUR OWN BODY, DEFY GRAVITY
             </span>
@@ -173,11 +192,10 @@ export function HomeSections() {
                 <button
                   type="button"
                   onClick={() => {
-                    const bestPlan = pricingPlans.find((p) => p.isBestValue) || pricingPlans[0];
-                    setSelectedPlanForQuiz(bestPlan);
+                    setSelectedPlanForQuiz(pricingPlans.find((p) => p.isBestValue) ?? null);
                     setIsQuizModalOpen(true);
                   }}
-                  className="w-full sm:w-auto justify-center px-6 sm:px-8 py-4 rounded-2xl bg-brand-blue hover:bg-brand-accent text-white font-black text-sm sm:text-lg shadow-glow-lg flex items-center gap-2.5 transition-all active:scale-[0.98] border border-white/20"
+                  className="w-full sm:w-auto justify-center px-6 sm:px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm sm:text-lg shadow-glow-lg flex items-center gap-2.5 transition-all active:scale-[0.98] border border-white/20"
                 >
                   <Flame className="w-5 h-5 shrink-0" />
                   <span>{lang === "ar" ? siteConfig.hero.ctaPrimaryAr : siteConfig.hero.ctaPrimaryEn}</span>
@@ -209,7 +227,7 @@ export function HomeSections() {
                     >
                       <div
                         className={`text-2xl sm:text-3xl font-black ${
-                          isLight ? "text-brand-blue" : "text-white"
+                          isLight ? "text-blue-700" : "text-white"
                         }`}
                       >
                         {lang === "ar" ? st.valueAr : st.valueEn}
@@ -234,7 +252,7 @@ export function HomeSections() {
                 <div className="relative rounded-3xl border-2 border-brand-grey/40 bg-gradient-to-b from-brand-royal via-brand-navy to-brand-black p-2.5 shadow-glow-lg">
                   <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-brand-navy">
                     <img
-                      src={siteConfig.hero.heroImageUrl || "/images/coach/image6.jpeg"}
+                      src={siteConfig.hero.heroImageUrl}
                       alt="EL Masry Master Your Own Body Defy Gravity"
                       className="w-full h-full object-cover object-top"
                     />
@@ -244,7 +262,7 @@ export function HomeSections() {
                     <div className="absolute bottom-3 inset-x-3 p-4 rounded-2xl bg-white/95 backdrop-blur-md text-brand-black border-2 border-brand-blue shadow-xl">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <span className="text-[11px] text-brand-blue font-black uppercase tracking-wider block">
+                          <span className="text-[11px] text-blue-700 font-black uppercase tracking-wider block">
                             {lang === "ar"
                               ? "بطل الكاليستنكس المصري الرسمي"
                               : "OFFICIAL EGYPTIAN CALISTHENICS CHAMPION"}
@@ -258,7 +276,7 @@ export function HomeSections() {
                         </div>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-extrabold">
-                        <span className="px-2.5 py-0.5 rounded-md bg-brand-blue text-white">
+                        <span className="px-2.5 py-0.5 rounded-md bg-blue-600 text-white">
                           🥇 Move DB 1st
                         </span>
                         <span className="px-2.5 py-0.5 rounded-md bg-brand-navy text-brand-grey">
@@ -314,7 +332,8 @@ export function HomeSections() {
             <div className="lg:col-span-6 space-y-4">
               <div className="rounded-3xl overflow-hidden border-4 border-brand-black shadow-card-light bg-white p-2">
                 <img
-                  src={siteConfig.about.photoUrl || "/images/coach/image5.jpeg"}
+                  src={siteConfig.about.photoUrl}
+                  loading="lazy"
                   alt="EL Masry Online Calisthenics Program"
                   className="w-full h-auto rounded-2xl object-cover"
                 />
@@ -325,6 +344,7 @@ export function HomeSections() {
                   <img
                     src="/images/coach/image7.jpeg"
                     alt="Coach EL Masry Muscles From Nothing"
+                    loading="lazy"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute bottom-2 inset-x-2 px-2.5 py-1 rounded-lg bg-brand-black/85 text-white text-[11px] font-bold text-center border border-white/15">
@@ -335,9 +355,10 @@ export function HomeSections() {
                   <img
                     src="/images/coach/image1.jpeg"
                     alt="Coach EL Masry Dip Bars"
+                    loading="lazy"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute bottom-2 inset-x-2 px-2.5 py-1 rounded-lg bg-brand-blue text-white text-[11px] font-bold text-center">
+                  <div className="absolute bottom-2 inset-x-2 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold text-center">
                     {lang === "ar" ? "تحكم وقوة عضلية صافية" : "Pure Bodyweight Anatomy"}
                   </div>
                 </div>
@@ -355,7 +376,7 @@ export function HomeSections() {
                 {lang === "ar" ? siteConfig.about.titleAr : siteConfig.about.titleEn}
               </h2>
 
-              <p className="text-lg font-extrabold text-brand-blue">
+              <p className="text-lg font-extrabold text-blue-700">
                 {lang === "ar" ? siteConfig.about.subtitleAr : siteConfig.about.subtitleEn}
               </p>
 
@@ -377,7 +398,7 @@ export function HomeSections() {
                       }`}
                     >
                       <div className="flex items-start gap-4">
-                        <div className="px-3.5 py-1.5 rounded-xl bg-brand-blue text-white font-black text-sm shrink-0 shadow-glow">
+                        <div className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-black text-sm shrink-0 shadow-glow">
                           {item.year}
                         </div>
                         <div className="space-y-1">
@@ -405,7 +426,7 @@ export function HomeSections() {
               <div className="pt-2 flex flex-wrap gap-3">
                 <a
                   href="#pricing"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-black hover:bg-brand-blue text-white font-black text-sm transition-all shadow-md"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-black hover:bg-blue-600 text-white font-black text-sm transition-all shadow-md"
                 >
                   <span>{lang === "ar" ? "استعرض باقات التدريب" : "Explore Coaching Plans"}</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -413,7 +434,7 @@ export function HomeSections() {
                 <button
                   type="button"
                   onClick={() => setIsQuizModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-blue hover:bg-brand-royal text-white font-black text-sm transition-all shadow-glow"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-brand-royal text-white font-black text-sm transition-all shadow-glow"
                 >
                   <Dumbbell className="w-4 h-4" />
                   <span>{lang === "ar" ? "ابدأ تقييم مستواك" : "Take Level Assessment"}</span>
@@ -466,25 +487,27 @@ export function HomeSections() {
           {/* Real Podium Photo Showcase (Images 2, 3, 4 from the uploaded PDF) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {CHAMPION_GALLERY.map((item, idx) => (
-              <div
+              <button
+                type="button"
                 key={idx}
-                onClick={() => setSelectedGalleryImg(item.src)}
-                className="group cursor-pointer rounded-3xl overflow-hidden border-2 border-brand-grey/25 bg-brand-grey text-brand-black shadow-card-dark hover:border-brand-blue transition-all duration-300 flex flex-col justify-between hover:-translate-y-1.5"
+                onClick={() => setSelectedPhoto(item)}
+                className="group text-start rounded-3xl overflow-hidden border-2 border-brand-grey/25 bg-brand-grey text-brand-black shadow-card-dark hover:border-brand-blue transition-all duration-300 flex flex-col justify-between hover:-translate-y-1.5"
               >
                 <div>
                   <div className="relative aspect-[4/5] bg-brand-black overflow-hidden">
                     <img
                       src={item.src}
                       alt={lang === "ar" ? item.titleAr : item.titleEn}
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-black/85 via-transparent to-transparent" />
-                    <div className="absolute top-3 start-3 px-3 py-1 rounded-full bg-brand-blue text-white text-[11px] font-black shadow-glow">
+                    <div className="absolute top-3 start-3 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-black shadow-glow">
                       {lang === "ar" ? item.badgeAr : item.badgeEn}
                     </div>
                   </div>
                   <div className="p-5 bg-white space-y-1.5">
-                    <h3 className="font-black text-base text-brand-black group-hover:text-brand-blue transition-colors">
+                    <h3 className="font-black text-base text-brand-black group-hover:text-blue-700 transition-colors">
                       {lang === "ar" ? item.titleAr : item.titleEn}
                     </h3>
                     <p className="text-xs text-brand-black/75 font-medium leading-relaxed">
@@ -496,7 +519,7 @@ export function HomeSections() {
                   <span>{lang === "ar" ? "اضغط لتكبير الصورة" : "Click to enlarge photo"}</span>
                   <ArrowUpRight className="w-4 h-4 text-brand-blue" />
                 </div>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -541,6 +564,7 @@ export function HomeSections() {
       {/* =====================================================================
           4. TRANSFORMATIONS & ATHLETE RESULTS — CRISP WHITE & LIGHT GREY ZONE
          ===================================================================== */}
+      {transformations.length > 0 && (
       <section
         id="transformations"
         className="py-20 bg-white text-brand-black border-b-4 border-brand-black"
@@ -559,7 +583,7 @@ export function HomeSections() {
             <button
               type="button"
               onClick={() => setIsQuizModalOpen(true)}
-              className="self-start md:self-auto px-6 py-3.5 rounded-xl bg-brand-blue hover:bg-brand-navy text-white font-black text-xs sm:text-sm shadow-glow transition-all"
+              className="self-start md:self-auto px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-brand-navy text-white font-black text-xs sm:text-sm shadow-glow transition-all"
             >
               {lang === "ar" ? "كن قصة النجاح القادمة" : "Start Your Transformation"}
             </button>
@@ -591,7 +615,7 @@ export function HomeSections() {
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
-                      <span className="absolute bottom-2 start-2 px-2.5 py-0.5 rounded-md bg-brand-blue text-[10px] font-black text-white shadow-glow">
+                      <span className="absolute bottom-2 start-2 px-2.5 py-0.5 rounded-md bg-blue-600 text-[10px] font-black text-white shadow-glow">
                         {lang === "ar" ? "النتيجة" : "RESULT"}
                       </span>
                     </div>
@@ -612,14 +636,31 @@ export function HomeSections() {
                   </div>
                 </div>
                 <div className="px-6 py-3 bg-brand-grey border-t border-brand-grey-mid flex items-center justify-between text-xs font-extrabold text-brand-navy">
-                  <span>{tr.levelAchieved} TIER</span>
-                  <ShieldCheck className="w-4 h-4 text-brand-blue" />
+                  <span>{label(LEVELS, tr.levelAchieved, lang)}</span>
+                  {tr.videoUrl ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedVideo({
+                          url: tr.videoUrl!,
+                          title: lang === "ar" ? tr.clientNameAr : tr.clientNameEn,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-brand-navy text-white"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>{lang === "ar" ? "شاهد الفيديو" : "Watch the video"}</span>
+                    </button>
+                  ) : (
+                    <ShieldCheck className="w-4 h-4 text-brand-blue" />
+                  )}
                 </div>
               </div>
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           5. HOW IT WORKS — ROYAL BLUE & BLACK GEOMETRIC ARCHITECTURE
@@ -653,7 +694,7 @@ export function HomeSections() {
                   <div
                     className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg mb-4 ${
                       isWhiteStep
-                        ? "bg-brand-blue text-white shadow-md"
+                        ? "bg-blue-600 text-white shadow-md"
                         : "bg-white text-brand-black"
                     }`}
                   >
@@ -688,9 +729,10 @@ export function HomeSections() {
         className="py-20 bg-brand-grey text-brand-black border-b-4 border-brand-navy bg-tech-grid-light"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+          {siteConfig.testimonials.length > 0 && (
           <div>
             <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
-              <span className="px-3.5 py-1 rounded-full bg-brand-blue text-white text-xs font-black uppercase">
+              <span className="px-3.5 py-1 rounded-full bg-blue-600 text-white text-xs font-black uppercase">
                 {lang === "ar" ? "ثقة المتدربين" : "ATHLETE REVIEWS"}
               </span>
               <h2 className="font-display text-3xl sm:text-5xl font-black text-brand-black">
@@ -736,7 +778,7 @@ export function HomeSections() {
                       >
                         {lang === "ar" ? t.nameAr : t.nameEn}
                       </div>
-                      <div className="text-xs text-brand-blue font-bold mt-0.5">
+                      <div className="text-xs text-blue-700 font-bold mt-0.5">
                         {lang === "ar" ? t.levelAr : t.levelEn}
                       </div>
                     </div>
@@ -745,6 +787,7 @@ export function HomeSections() {
               })}
             </div>
           </div>
+          )}
 
           <div className="max-w-3xl mx-auto">
             <h3 className="font-display text-2xl sm:text-4xl font-black text-center mb-8 text-brand-black">
@@ -765,6 +808,7 @@ export function HomeSections() {
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        aria-expanded={isOpen}
                       className="w-full px-6 py-4 text-start flex items-center justify-between gap-4 font-black text-sm sm:text-base"
                     >
                       <span>{lang === "ar" ? faq.qAr : faq.qEn}</span>
@@ -787,20 +831,33 @@ export function HomeSections() {
         </div>
       </section>
 
-      {/* Lightbox Modal for Championship Photos */}
-      {selectedGalleryImg && (
-        <div
-          onClick={() => setSelectedGalleryImg(null)}
-          className="fixed inset-0 z-50 bg-brand-black/90 backdrop-blur-md flex items-center justify-center p-4"
+      {selectedPhoto && (
+        <Modal
+          label={lang === "ar" ? selectedPhoto.titleAr : selectedPhoto.titleEn}
+          onClose={() => setSelectedPhoto(null)}
+          className="max-w-3xl"
         >
-          <div className="max-w-3xl w-full rounded-3xl overflow-hidden border-2 border-brand-blue bg-brand-black p-2 shadow-glow-lg">
+          <div className="relative rounded-3xl overflow-hidden border-2 border-brand-blue bg-brand-black p-2">
+            <CloseButton onClick={() => setSelectedPhoto(null)} />
             <img
-              src={selectedGalleryImg}
-              alt="EL Masry Championship"
+              src={selectedPhoto.src}
+              alt={lang === "ar" ? selectedPhoto.titleAr : selectedPhoto.titleEn}
               className="w-full max-h-[82vh] object-contain rounded-2xl bg-black"
             />
           </div>
-        </div>
+        </Modal>
+      )}
+
+      {selectedVideo && (
+        <Modal label={selectedVideo.title} onClose={() => setSelectedVideo(null)} className="max-w-3xl">
+          <div className="rounded-3xl border-2 border-brand-blue bg-brand-black p-4 space-y-4">
+            <div className="relative min-h-10 flex items-center">
+              <h3 className="font-black pe-14">{selectedVideo.title}</h3>
+              <CloseButton onClick={() => setSelectedVideo(null)} />
+            </div>
+            <VideoPlayer url={selectedVideo.url} title={selectedVideo.title} />
+          </div>
+        </Modal>
       )}
     </>
   );

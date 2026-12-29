@@ -11,7 +11,7 @@ The `shared/` workspace contains pure TypeScript modules shared between `fronten
   - Uses `Intl.NumberFormat` with exact currency decimals (`3` decimals for `KWD`, `BHD`, `OMR`, `JOD`, `LYD`, `TND`; `0` decimals for `EGP`, `IQD`, `LBP`, `SYP`, `YER`, `DJF`, `KMF`; `2` decimals for `USD`, `SAR`, `AED`, `QAR`, etc.) and converts digits to Arabic-Indic numerals (`٠-٩`) when `lang === "ar"`.
 
 ## 2. Quiz Level Scoring Engine (`shared/quiz/index.ts`)
-- **`calculateQuizTotalScore(answers)`**: Sums the point weights across all 10 assessment questions.
+- **`scoreQuizAnswers(questions, answers)`**: Sums the points of the chosen options. Returns `null` when an answer is missing or unknown.
 - **`classifyAthleteLevel(score, intermediateThreshold, advancedThreshold)`**:
   - `score < 35` → `BEGINNER`
   - `35 <= score < 70` → `INTERMEDIATE`
@@ -20,6 +20,6 @@ The `shared/` workspace contains pure TypeScript modules shared between `fronten
 ## 3. Unit Tests
 Run unit tests for both `shared/pricing` and `shared/quiz` from the root workspace:
 ```bash
-npm test
+npm run test:unit
 ```
 

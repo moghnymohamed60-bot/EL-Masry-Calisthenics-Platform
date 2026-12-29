@@ -7,7 +7,6 @@ import {
   Globe,
   Menu,
   X,
-  Shield,
   UserCheck,
   Flame,
   Home,
@@ -16,20 +15,27 @@ import {
 } from "lucide-react";
 
 export function Navbar() {
-  const { lang, setLang, t, setIsQuizModalOpen } = useApp();
+  const { lang, setLang, t, transformations, setIsQuizModalOpen, setSelectedPlanForQuiz } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
-  const isHome = location.pathname === "/";
+  const { pathname, hash } = useLocation();
 
   const navLinks = [
-    { href: isHome ? "#about" : "/#about", label: t.nav.about },
-    { href: isHome ? "#achievements" : "/#achievements", label: t.nav.achievements },
-    { href: isHome ? "#transformations" : "/#transformations", label: t.nav.transformations },
-    { href: isHome ? "#how-it-works" : "/#how-it-works", label: t.nav.howItWorks },
-    { href: "/pricing", label: t.nav.pricing, isRoute: true },
-    { href: "/exercises", label: t.nav.exercises, isRoute: true },
-    { href: isHome ? "#faq" : "/#faq", label: t.nav.faq },
+    { href: "/#about", label: t.nav.about },
+    { href: "/#achievements", label: t.nav.achievements },
+    ...(transformations.length
+      ? [{ href: "/#transformations", label: t.nav.transformations }]
+      : []),
+    { href: "/#how-it-works", label: t.nav.howItWorks },
+    { href: "/pricing", label: t.nav.pricing },
+    { href: "/exercises", label: t.nav.exercises },
+    { href: "/#faq", label: t.nav.faq },
   ];
+
+  const openQuiz = () => {
+    setMobileOpen(false);
+    setSelectedPlanForQuiz(null);
+    setIsQuizModalOpen(true);
+  };
 
   return (
     <>
@@ -63,46 +69,33 @@ export function Navbar() {
                 alt="EL Masry"
                 className="w-full h-full object-cover object-top"
               />
-              <div className="absolute bottom-0 inset-x-0 h-1 bg-brand-blue" />
+              <div className="absolute bottom-0 inset-x-0 h-1 bg-blue-600" />
             </div>
             <div className="flex flex-col">
               <span className="font-display text-xl sm:text-3xl font-black tracking-wider text-white leading-none">
                 EL MASRY
               </span>
               <span className="text-[9px] sm:text-[10px] tracking-[0.2em] text-brand-grey font-bold uppercase mt-0.5 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-blue inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 inline-block" />
                 {t.nav.brandSub}
               </span>
             </div>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-2xl p-1.5">
-            {navLinks.map((item) => {
-              const active =
-                (item.isRoute && location.pathname === item.href) ||
-                (!item.isRoute && location.hash === item.href);
-              return item.isRoute ? (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  className={`px-3.5 py-2 rounded-xl text-xs xl:text-sm font-bold transition-all ${
-                    active
-                      ? "bg-brand-blue text-white shadow-glow"
-                      : "text-brand-grey hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="px-3.5 py-2 rounded-xl text-xs xl:text-sm font-bold text-brand-grey hover:text-white hover:bg-white/5 transition-all"
-                >
-                  {item.label}
-                </a>
-              );
-            })}
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={`px-3.5 py-2 rounded-xl text-xs xl:text-sm font-bold transition-all ${
+                  pathname + hash === item.href
+                    ? "bg-blue-600 text-white shadow-glow"
+                    : "text-brand-grey hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -111,7 +104,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-              aria-label="Switch Language"
+              aria-label={lang === "ar" ? "EN, switch to English" : "عربي، التبديل إلى العربية"}
               className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-brand-grey-mid/25 bg-brand-grey/10 hover:bg-white hover:text-brand-black text-xs font-extrabold text-white transition-all"
             >
               <Globe className="w-3.5 h-3.5 text-brand-accent" />
@@ -126,18 +119,10 @@ export function Navbar() {
               <span>{t.nav.clientArea}</span>
             </Link>
 
-            <Link
-              to="/admin"
-              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-brand-blue/50 bg-brand-navy hover:bg-brand-blue text-xs font-bold text-white transition-all"
-            >
-              <Shield className="w-3.5 h-3.5 text-brand-accent" />
-              <span>{t.nav.admin}</span>
-            </Link>
-
             <button
               type="button"
-              onClick={() => setIsQuizModalOpen(true)}
-              className="hidden md:inline-flex items-center gap-1.5 justify-center px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-accent text-white font-black text-xs sm:text-sm shadow-glow transition-all"
+              onClick={openQuiz}
+              className="hidden md:inline-flex items-center gap-1.5 justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm shadow-glow transition-all"
             >
               <Flame className="w-4 h-4" />
               <span>{t.nav.levelQuiz}</span>
@@ -146,7 +131,8 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Toggle Menu"
+              aria-label={lang === "ar" ? "القائمة" : "Menu"}
+              aria-expanded={mobileOpen}
               className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-brand-blue/50 bg-brand-navy text-white active:scale-95 transition-transform"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -158,32 +144,20 @@ export function Navbar() {
         {mobileOpen && (
           <div className="lg:hidden border-t border-brand-blue/30 bg-brand-black px-4 pt-3 pb-6 space-y-3 shadow-2xl max-h-[82vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-2">
-              {navLinks.map((item) =>
-                item.isRoute ? (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="px-3.5 py-3 rounded-xl bg-brand-navy border border-white/10 text-xs sm:text-sm font-black text-white active:bg-brand-blue flex items-center justify-between"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-brand-accent">→</span>
-                  </Link>
-                ) : (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="px-3.5 py-3 rounded-xl bg-brand-navy border border-white/10 text-xs sm:text-sm font-black text-white active:bg-brand-blue flex items-center justify-between"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-brand-accent">→</span>
-                  </a>
-                )
-              )}
+              {navLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="px-3.5 py-3 rounded-xl bg-brand-navy border border-white/10 text-xs sm:text-sm font-black text-white active:bg-blue-600 flex items-center justify-between"
+                >
+                  <span>{item.label}</span>
+                  <span className="text-brand-accent rtl:rotate-180">→</span>
+                </Link>
+              ))}
             </div>
 
-            <div className="pt-2 grid grid-cols-2 gap-2 border-t border-white/10">
+            <div className="pt-2 border-t border-white/10">
               <Link
                 to="/client"
                 onClick={() => setMobileOpen(false)}
@@ -192,23 +166,12 @@ export function Navbar() {
                 <UserCheck className="w-4 h-4 text-brand-blue" />
                 <span>{t.nav.clientArea}</span>
               </Link>
-              <Link
-                to="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center gap-1.5 py-3 rounded-xl border border-brand-blue/50 bg-brand-navy text-xs font-black text-white"
-              >
-                <Shield className="w-4 h-4 text-brand-accent" />
-                <span>{t.nav.admin}</span>
-              </Link>
             </div>
 
             <button
               type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                setIsQuizModalOpen(true);
-              }}
-              className="w-full py-3.5 rounded-xl bg-brand-blue text-white font-black text-sm shadow-glow flex items-center justify-center gap-2"
+              onClick={openQuiz}
+              className="w-full py-3.5 rounded-xl bg-blue-600 text-white font-black text-sm shadow-glow flex items-center justify-center gap-2"
             >
               <Dumbbell className="w-4 h-4" />
               <span>{t.nav.levelQuiz}</span>
@@ -222,13 +185,13 @@ export function Navbar() {
          ===================================================================== */}
       <nav
         aria-label="Mobile Quick Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#05070B]/95 backdrop-blur-xl border-t-2 border-brand-blue px-2 py-1.5 shadow-[0_-10px_30px_rgba(0,0,0,0.85)]"
+        data-bottom-bar className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#05070B]/95 backdrop-blur-xl border-t-2 border-brand-blue px-2 py-1.5 shadow-[0_-10px_30px_rgba(0,0,0,0.85)]"
       >
         <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
           <Link
             to="/"
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-black transition-all ${
-              location.pathname === "/"
+              pathname === "/"
                 ? "text-brand-blue bg-brand-blue/15"
                 : "text-brand-grey hover:text-white"
             }`}
@@ -240,7 +203,7 @@ export function Navbar() {
           <Link
             to="/pricing"
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-black transition-all ${
-              location.pathname === "/pricing"
+              pathname === "/pricing"
                 ? "text-brand-blue bg-brand-blue/15"
                 : "text-brand-grey hover:text-white"
             }`}
@@ -251,8 +214,8 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setIsQuizModalOpen(true)}
-            className="flex flex-col items-center justify-center -mt-4 py-2 px-2 rounded-2xl bg-brand-blue text-white text-[10px] font-black shadow-glow border-2 border-white/25 active:scale-95 transition-transform"
+            onClick={openQuiz}
+            className="flex flex-col items-center justify-center -mt-4 py-2 px-2 rounded-2xl bg-blue-600 text-white text-[10px] font-black shadow-glow border-2 border-white/25 active:scale-95 transition-transform"
           >
             <Flame className="w-4 h-4 mb-0.5" />
             <span>{lang === "ar" ? "اختبر مستواك" : "Start Quiz"}</span>
@@ -261,7 +224,7 @@ export function Navbar() {
           <Link
             to="/exercises"
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-black transition-all ${
-              location.pathname === "/exercises"
+              pathname === "/exercises"
                 ? "text-brand-blue bg-brand-blue/15"
                 : "text-brand-grey hover:text-white"
             }`}
@@ -273,7 +236,7 @@ export function Navbar() {
           <Link
             to="/client"
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-black transition-all ${
-              location.pathname === "/client"
+              pathname === "/client"
                 ? "text-brand-blue bg-brand-blue/15"
                 : "text-brand-grey hover:text-white"
             }`}

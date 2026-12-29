@@ -1,121 +1,57 @@
-# EL Masry Calisthenics — Monorepo Platform
+# EL Masry Calisthenics
 
-Production-ready, bilingual (Arabic RTL default & English LTR) online calisthenics coaching website, level-assessment quiz, multi-currency pricing engine, athlete portal, and no-code Admin CMS built for Egyptian Calisthenics Champion **EL Masry**.
+The website of an online calisthenics coaching business, in Arabic (right to left, the default) and English: public pages, a level quiz with sign-up, prices in 22 currencies, a client area with weekly plans, an admin dashboard and automatic email.
 
----
+**Going live?** Follow [backend.md/storage-and-deployment.md](./backend.md/storage-and-deployment.md), then [backend.md/email.md](./backend.md/email.md).
 
-## 1. Technology Stack
+## Technology
 
-- **Frontend (`frontend/`)**: React, TypeScript, Vite, Tailwind CSS, Framer Motion, React Router DOM, React Helmet Async
-- **Backend (`backend/`)**: Node.js, Express, TypeScript, Jose (JWT), bcryptjs
-- **Database (`backend/prisma/`)**: MySQL with Prisma ORM, accessed strictly through `backend/src/storage/`
-- **Validation & Shared Logic (`shared/`)**: Zod schemas, pure currency conversion & rounding engine, pure quiz level-scoring engine, and TypeScript contracts
-- **Workspace**: npm workspaces at the repository root (`frontend`, `backend`, `shared`)
+- **Frontend** (`frontend/`): React 18, TypeScript, Vite, Tailwind CSS
+- **Backend** (`backend/`): Node.js 20.19 or newer, Express, Prisma. It also serves the built frontend
+- **Database**: MySQL 8 (not MariaDB)
+- **Shared** (`shared/`): types, validation (Zod), price and quiz calculations, page titles
+- **Tests**: Node's test runner, Playwright and axe (`e2e/`)
 
----
+## Run it on your computer
 
-## 2. Monorepo Structure
+You need Node.js and a MySQL 8 database.
 
-```text
-el-masry-calisthenics/
-├── frontend/                          # React + Vite + Tailwind CSS + Framer Motion application
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── layout/                # Navbar, Footer, CurrencySwitcher
-│   │   │   ├── home/                  # Hero, About, Achievements, Transformations, How-it-works, Testimonials, FAQ
-│   │   │   ├── pricing/               # PricingSection (multi-currency plan cards)
-│   │   │   ├── quiz/                  # QuizSubscriptionModal (1-question-per-screen quiz & checkout)
-│   │   │   ├── exercises/             # ExerciseLibrarySection (searchable/filterable grid & video modal)
-│   │   │   ├── client/                # WeeklyPlanViewer
-│   │   │   ├── admin/                 # OverviewStats
-│   │   │   └── ui/                    # Button
-│   │   ├── pages/                     # HomePage, PricingPage, ExercisesPage, ClientAreaPage, admin/AdminDashboardPage
-│   │   ├── services/                  # Browser API services (siteService, authService, subscriptionService, weeklyPlanService, currencyService)
-│   │   ├── context/                   # AppContext (AR/EN RTL/LTR, Currency, Site CMS state)
-│   │   ├── hooks/                     # useTranslation, useCurrency
-│   │   ├── locales/                   # ar.json and en.json translation files
-│   │   ├── App.tsx                    # Root application composition and routes
-│   │   └── main.tsx                   # Browser entry point
-│   ├── public/                        # robots.txt, sitemap.xml
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── tailwind.config.ts
-│   └── vite.config.ts
-│
-├── backend/                           # Node.js + Express + TypeScript API server
-│   ├── src/
-│   │   ├── data/                      # seedData.ts (default admin, exercises, quiz, 22 currencies)
-│   │   ├── middleware/                # JWT auth, role check, rate limiting, Zod validation, error handler
-│   │   ├── routes/                    # HTTP endpoints (/api/auth, /api/site, /api/subscriptions, /api/weekly-plans, /api/currencies/sync, etc.)
-│   │   ├── services/                  # Business logic (authService, subscriptionService, weeklyPlanService, currencyExchangeService, cmsContentService)
-│   │   ├── storage/                   # Data-access boundary (databaseRepository.ts + mediaStorageAdapter.ts)
-│   │   ├── app.ts                     # Express configuration and route registration
-│   │   └── server.ts                  # HTTP process entry point
-│   ├── prisma/                        # schema.prisma (MySQL) and seed.ts
-│   ├── package.json
-│   └── tsconfig.json
-│
-├── shared/                            # Pure logic & contracts shared by frontend and backend
-│   ├── constants/                     # Base EGP plan prices, 22 supported currencies, quiz thresholds
-│   ├── pricing/                       # Pure currency conversion, rounding & overrides + unit tests
-│   ├── quiz/                          # Pure level-scoring logic + unit tests
-│   ├── schemas/                       # Zod runtime validation schemas
-│   └── types/                         # Shared TypeScript interfaces
-│
-├── frontend.md/                       # Frontend documentation
-│   ├── components.md
-│   └── routing-i18n-theming.md
-├── backend.md/                        # Backend documentation
-│   ├── api-and-auth.md
-│   └── storage-and-deployment.md
-├── random.md/                         # Shared, quiz scoring & currency documentation
-│   └── shared-pricing-and-quiz.md
-├── README.md
-├── .env.example
-├── .gitignore
-└── package.json
+```bash
+npm install
+cp .env.example .env
 ```
 
----
+Fill in `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then:
 
-## 3. Documentation Links
+```bash
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 
-- **Frontend Documentation**:
-  - [Components & Hierarchy](./frontend.md/components.md)
-  - [Routing, Bilingual i18n (RTL/LTR) & Theming](./frontend.md/routing-i18n-theming.md)
-- **Backend Documentation**:
-  - [API Reference, Middleware & Auth](./backend.md/api-and-auth.md)
-  - [Storage Layer, MySQL Prisma Schema & Deployment](./backend.md/storage-and-deployment.md)
-- **Shared Logic & Data Documentation**:
-  - [Currency Engine, Quiz Scoring & Unit Tests](./random.md/shared-pricing-and-quiz.md)
+The site opens on <http://localhost:3000>. The dashboard is at `/admin`; the first sign-in asks for a new password.
 
----
+## Commands
 
-## 4. Setup & Workspace Commands
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Site and API with live reload |
+| `npm run build`, `npm start` | Production build, and the server that runs it |
+| `npm run lint` | Type checks |
+| `npm run test:unit` | Calculations and helpers |
+| `npm run test:api` | API against a real MySQL database and a local mail server |
+| `npm run test:e2e` | Every page and workflow in a browser, against the production build |
+| `npm run db:migrate` | Applies database changes |
+| `npm run db:seed` | Creates the site content and first admin, only where missing |
+| `npm run db:import-legacy -- file.json` | Brings client accounts over from the old `database.json` |
 
-1. **Install all workspace dependencies:**
-   ```bash
-   npm install
-   ```
+The API and browser tests **erase** the databases they use. Those are `elmasry_test` and `elmasry_e2e_test` on this computer, or the ones in `TEST_DATABASE_URL` and `E2E_DATABASE_URL`. Both refuse a database without "test" in its name.
 
-2. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
+## Documentation
 
-3. **Run database migrations & seed initial data:**
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   ```
-
-4. **Start both Frontend (Vite on `:3000`) and Backend (Express on `:4000`) together:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Run unit tests (`shared/pricing` & `shared/quiz`) and type-check all workspaces:**
-   ```bash
-   npm test
-   npm run lint
-   ```
+- [API, sessions and security](./backend.md/api-and-auth.md)
+- [Database, deployment and backups](./backend.md/storage-and-deployment.md)
+- [Automatic email](./backend.md/email.md)
+- [Frontend structure](./frontend.md/components.md)
+- [Pages, languages and theme](./frontend.md/routing-i18n-theming.md)
+- [Prices and quiz scoring](./random.md/shared-pricing-and-quiz.md)

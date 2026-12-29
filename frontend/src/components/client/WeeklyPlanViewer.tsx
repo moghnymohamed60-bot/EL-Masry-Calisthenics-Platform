@@ -1,6 +1,11 @@
-import React from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { WeeklyPlan, Exercise } from "../../../../shared/types";
+import { getDownloadUrl } from "../../../../shared/media";
+import type { Exercise, WeeklyPlan } from "../../../../shared/types";
+import { useApp } from "../../context/AppContext";
+import { formatDate, label, LEVELS, num } from "../../lib/format";
+import { Modal } from "../ui/Modal";
+import { VideoPlayer } from "../ui/VideoPlayer";
 import {
   Play,
   Calendar,
@@ -11,19 +16,27 @@ import {
   BookOpen,
   Download,
   Sparkles,
+  X,
 } from "lucide-react";
 
 export function WeeklyPlanViewer({
   weeklyPlans,
-  exercises = [],
-  lang,
-  onSelectVideo,
+  exercises,
 }: {
   weeklyPlans: WeeklyPlan[];
-  exercises?: Exercise[];
-  lang: "ar" | "en";
-  onSelectVideo: (url: string) => void;
+  exercises: Exercise[];
 }) {
+  const { lang } = useApp();
+  const [video, setVideo] = useState<{ url: string; title: string } | null>(null);
+  if (weeklyPlans.length === 0) {
+    return (
+      <p className="p-10 rounded-3xl border-2 border-dashed border-brand-grey-dark bg-white text-center font-bold">
+        {lang === "ar"
+          ? "يجهز الكابتن جدولك الآن. سيصلك بريد إلكتروني عند نشره."
+          : "The coach is preparing your schedule. You will get an email when it is published."}
+      </p>
+    );
+  }
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -35,7 +48,7 @@ export function WeeklyPlanViewer({
 
         <Link
           to="/exercises"
-          className="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-navy text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-glow transition-all"
+          className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-brand-navy text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-glow transition-all"
         >
           <BookOpen className="w-4 h-4" />
           <span>
@@ -58,9 +71,9 @@ export function WeeklyPlanViewer({
             <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-grey pb-5">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3.5 py-1 rounded-full bg-brand-blue text-white text-xs font-black uppercase">
-                    {lang === "ar" ? `الأسبوع رقم ${plan.weekNumber}` : `Week #${plan.weekNumber}`} •{" "}
-                    {plan.targetLevel}
+                  <span className="px-3.5 py-1 rounded-full bg-blue-600 text-white text-xs font-black uppercase">
+                    {lang === "ar" ? `الأسبوع ${num(plan.weekNumber, lang)}` : `Week ${plan.weekNumber}`}
+                    {plan.targetLevel && ` • ${label(LEVELS, plan.targetLevel, lang)}`}
                   </span>
                   {plan.clientName && (
                     <span className="px-3 py-1 rounded-full bg-brand-black text-white text-xs font-black">
@@ -68,7 +81,7 @@ export function WeeklyPlanViewer({
                     </span>
                   )}
                   {(plan.libraryAccessGranted ?? true) && (
-                    <span className="px-3 py-1 rounded-full bg-brand-grey text-brand-blue border border-brand-blue/30 text-xs font-black flex items-center gap-1">
+                    <span className="px-3 py-1 rounded-full bg-brand-grey text-blue-700 border border-brand-blue/30 text-xs font-black flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>
                         {lang === "ar"
@@ -87,13 +100,13 @@ export function WeeklyPlanViewer({
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-grey">
                     <Dumbbell className="w-3.5 h-3.5 text-brand-blue" />
                     {lang === "ar"
-                      ? `${trainingDaysCount} أيام تمرين`
+                      ? `${num(trainingDaysCount, lang)} أيام تمرين`
                       : `${trainingDaysCount} Training Days`}
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-grey">
                     <Moon className="w-3.5 h-3.5 text-brand-navy" />
                     {lang === "ar"
-                      ? `${restDaysCount} أيام راحة واستشفاء`
+                      ? `${num(restDaysCount, lang)} أيام راحة واستشفاء`
                       : `${restDaysCount} Rest & Recovery Days`}
                   </span>
                 </div>
@@ -106,7 +119,7 @@ export function WeeklyPlanViewer({
                       <Calendar className="w-3.5 h-3.5 text-brand-blue" />
                       <span>
                         {lang === "ar" ? "بداية الاشتراك:" : "Start:"}{" "}
-                        {new Date(plan.subscriptionStartDate).toLocaleDateString()}
+                        {formatDate(plan.subscriptionStartDate, lang)}
                       </span>
                     </div>
                   )}
@@ -115,7 +128,7 @@ export function WeeklyPlanViewer({
                       <Clock className="w-3.5 h-3.5 text-brand-blue" />
                       <span>
                         {lang === "ar" ? "نهاية الاشتراك:" : "Ends:"}{" "}
-                        {new Date(plan.subscriptionEndDate).toLocaleDateString()}
+                        {formatDate(plan.subscriptionEndDate, lang)}
                       </span>
                     </div>
                   )}
@@ -149,7 +162,7 @@ export function WeeklyPlanViewer({
                             <Moon className="w-3.5 h-3.5 text-brand-accent" />
                             <span>
                               {lang === "ar"
-                                ? `اليوم ${day.dayNumber} • يوم راحة واستشفاء`
+                                ? `اليوم ${num(day.dayNumber, lang)} • يوم راحة واستشفاء`
                                 : `Day ${day.dayNumber} • REST & RECOVERY DAY`}
                             </span>
                           </span>
@@ -166,7 +179,7 @@ export function WeeklyPlanViewer({
                         </p>
                       </div>
 
-                      <div className="text-[11px] font-black text-brand-blue flex items-center gap-1.5">
+                      <div className="text-[11px] font-black text-blue-700 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>
                           {lang === "ar"
@@ -199,9 +212,9 @@ export function WeeklyPlanViewer({
                       >
                         {lang === "ar" ? day.titleAr : day.titleEn}
                       </h4>
-                      <span className="px-2.5 py-0.5 rounded-full bg-brand-blue text-white text-[10px] font-black uppercase shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase shrink-0">
                         {lang === "ar"
-                          ? `${day.exercises.length} تمارين`
+                          ? `${num(day.exercises.length, lang)} تمارين`
                           : `${day.exercises.length} Exercises`}
                       </span>
                     </div>
@@ -209,9 +222,7 @@ export function WeeklyPlanViewer({
                     <div className="space-y-3">
                       {day.exercises.map((ex, eIdx) => {
                         const matchedLibEx = exercises.find(
-                          (lib) =>
-                            lib.id === ex.exerciseId ||
-                            lib.titleEn.toLowerCase() === ex.titleEn.toLowerCase()
+                          (lib) => (ex.exerciseId ? lib.id === ex.exerciseId : lib.titleEn === ex.titleEn)
                         );
                         const cues =
                           (lang === "ar"
@@ -222,12 +233,7 @@ export function WeeklyPlanViewer({
                             ? ex.cuesEn
                             : matchedLibEx?.cuesEn) || [];
                         const videoToPlay = ex.videoUrl || matchedLibEx?.videoUrl;
-                        const dlHref =
-                          ex.downloadUrl ||
-                          matchedLibEx?.downloadUrl ||
-                          `/api/exercises/download?slug=${encodeURIComponent(
-                            matchedLibEx?.slug || ex.titleEn || "exercise"
-                          )}&step=1&title=${encodeURIComponent(ex.titleEn || "exercise")}`;
+                        const download = getDownloadUrl(ex) ?? (matchedLibEx ? getDownloadUrl(matchedLibEx) : null);
 
                         return (
                           <div
@@ -246,8 +252,13 @@ export function WeeklyPlanViewer({
                                 {videoToPlay && (
                                   <button
                                     type="button"
-                                    onClick={() => onSelectVideo(videoToPlay)}
-                                    className="px-2.5 py-1 rounded-lg bg-brand-blue hover:bg-brand-accent text-white text-[11px] font-black flex items-center gap-1 shrink-0 transition-colors"
+                                    onClick={() =>
+                                          setVideo({
+                                            url: videoToPlay,
+                                            title: lang === "ar" ? ex.titleAr : ex.titleEn,
+                                          })
+                                        }
+                                    className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black flex items-center gap-1 shrink-0 transition-colors"
                                   >
                                     <Play className="w-3 h-3 fill-current" />
                                     <span>
@@ -255,10 +266,8 @@ export function WeeklyPlanViewer({
                                     </span>
                                   </button>
                                 )}
-                                <a
-                                  href={dlHref}
-                                  download
-                                  title={
+                                {download && (
+                                    <a href={download} download aria-label={
                                     lang === "ar"
                                       ? "تحميل فيديو التمرين"
                                       : "Download Exercise Video"
@@ -270,7 +279,7 @@ export function WeeklyPlanViewer({
                                   }`}
                                 >
                                   <Download className="w-3.5 h-3.5" />
-                                </a>
+                                    </a>)}
                               </div>
                             </div>
 
@@ -279,10 +288,10 @@ export function WeeklyPlanViewer({
                                 className={`px-2.5 py-1 rounded-lg ${
                                   isDarkDay
                                     ? "bg-black/60 text-brand-accent border border-brand-blue/30"
-                                    : "bg-brand-blue/10 text-brand-blue border border-brand-blue/20"
+                                    : "bg-brand-blue/10 text-blue-700 border border-brand-blue/20"
                                 }`}
                               >
-                                {lang === "ar" ? `${ex.sets} مجموعات` : `${ex.sets} Sets`}
+                                {lang === "ar" ? `${num(ex.sets, lang)} مجموعات` : `${ex.sets} Sets`}
                               </span>
                               <span
                                 className={`px-2.5 py-1 rounded-lg ${
@@ -291,7 +300,7 @@ export function WeeklyPlanViewer({
                                     : "bg-brand-grey text-brand-black"
                                 }`}
                               >
-                                {lang === "ar" ? `العدات: ${ex.reps}` : `Reps: ${ex.reps}`}
+                                {lang === "ar" ? `العدات: ${num(ex.reps, lang)}` : `Reps: ${ex.reps}`}
                               </span>
                               <span
                                 className={`px-2.5 py-1 rounded-lg ${
@@ -301,7 +310,7 @@ export function WeeklyPlanViewer({
                                 }`}
                               >
                                 {lang === "ar"
-                                  ? `راحة: ${ex.restSeconds} ثانية`
+                                  ? `راحة: ${num(ex.restSeconds, lang)} ثانية`
                                   : `Rest: ${ex.restSeconds}s`}
                               </span>
                             </div>
@@ -309,7 +318,7 @@ export function WeeklyPlanViewer({
                             {(lang === "ar" ? ex.notesAr : ex.notesEn) && (
                               <p
                                 className={`text-[11px] font-bold ${
-                                  isDarkDay ? "text-brand-accent" : "text-brand-blue"
+                                  isDarkDay ? "text-brand-accent" : "text-blue-700"
                                 }`}
                               >
                                 • {lang === "ar" ? ex.notesAr : ex.notesEn}
@@ -325,7 +334,7 @@ export function WeeklyPlanViewer({
                                     : "bg-brand-grey/60 border-brand-grey-mid text-brand-black/80"
                                 }`}
                               >
-                                <div className="font-black text-brand-blue flex items-center gap-1">
+                                <div className="font-black text-blue-700 flex items-center gap-1">
                                   <CheckCircle2 className="w-3 h-3" />
                                   <span>
                                     {lang === "ar"
@@ -351,6 +360,25 @@ export function WeeklyPlanViewer({
           </div>
         );
       })}
+
+      {video && (
+        <Modal label={video.title} onClose={() => setVideo(null)} className="max-w-3xl">
+          <div className="rounded-3xl border-2 border-brand-blue bg-brand-black text-white p-4 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-black">{video.title}</h2>
+              <button
+                type="button"
+                onClick={() => setVideo(null)}
+                aria-label={lang === "ar" ? "إغلاق" : "Close"}
+                className="p-2 rounded-xl bg-white text-brand-black"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <VideoPlayer url={video.url} title={video.title} />
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

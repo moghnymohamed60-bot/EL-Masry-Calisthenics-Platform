@@ -1,8 +1,9 @@
 import React from "react";
 import { useApp } from "../../context/AppContext";
 import { CurrencySwitcher } from "../layout/CurrencySwitcher";
-import { calculatePlanPrice, formatCurrencyPrice } from "../../../../shared/pricing";
-import { Check, Flame, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { calculatePlanPrice, formatCurrencyPrice, pricePerMonth } from "../../../../shared/pricing";
+import { num, whatsappLink } from "../../lib/format";
+import { Check, Flame, MessageCircle, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 
 export function PricingSection() {
   const {
@@ -12,6 +13,7 @@ export function PricingSection() {
     currencies,
     setCurrencyByCode,
     pricingPlans,
+    siteConfig,
     setSelectedPlanForQuiz,
     setIsQuizModalOpen,
   } = useApp();
@@ -64,7 +66,7 @@ export function PricingSection() {
                     onClick={() => setCurrencyByCode(c.code)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 ${
                       active
-                        ? "bg-brand-blue text-white shadow-sm"
+                        ? "bg-blue-600 text-white shadow-sm"
                         : "bg-white text-brand-black hover:bg-brand-navy hover:text-white border border-brand-grey-mid"
                     }`}
                   >
@@ -82,7 +84,7 @@ export function PricingSection() {
           {pricingPlans.map((plan, index) => {
             const converted = calculatePlanPrice(plan.priceEgp, currency, plan.overrides);
             const formattedPrice = formatCurrencyPrice(converted, currency, lang);
-            const perMonthPrice = Math.round(converted / plan.durationMonths);
+            const perMonthPrice = pricePerMonth(converted, plan.durationMonths);
             const formattedPerMonth = formatCurrencyPrice(perMonthPrice, currency, lang);
 
             const isBest = plan.isBestValue;
@@ -94,14 +96,14 @@ export function PricingSection() {
                 key={plan.id}
                 className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${
                   isBest
-                    ? "md:col-span-2 xl:col-span-1 border-4 border-white bg-gradient-to-b from-brand-blue via-brand-royal to-brand-navy text-white shadow-glow-lg"
+                    ? "md:col-span-2 xl:col-span-1 border-4 border-white bg-gradient-to-b from-blue-700 via-brand-royal to-brand-navy text-white shadow-glow-lg"
                     : isLightCard
                     ? "border-2 border-brand-grey-mid bg-white text-brand-black hover:border-brand-blue shadow-card-dark"
                     : "border-2 border-brand-blue/50 bg-brand-black text-white hover:border-brand-blue shadow-card-dark"
                 }`}
               >
                 {isBest && (
-                  <div className="mb-4 -mt-1 flex items-center justify-between gap-2 px-4 py-1.5 rounded-xl bg-white text-brand-black text-xs font-black uppercase tracking-wider shadow-md">
+                <div className="mb-4 -mt-1 flex items-center justify-between gap-2 px-4 py-1.5 rounded-xl bg-white text-brand-black text-xs font-black uppercase tracking-wider shadow-md">
                     <div className="flex items-center gap-1.5">
                       <Trophy className="w-4 h-4 text-brand-blue shrink-0" />
                       <span>
@@ -110,9 +112,13 @@ export function PricingSection() {
                           : "CHAMPION'S CHOICE • BEST VALUE"}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-brand-blue text-white text-[11px]">
-                      {lang === "ar" ? `وفر ${plan.savingPercent}٪` : `SAVE ${plan.savingPercent}%`}
-                    </span>
+                    {plan.savingPercent > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-blue-600 text-white text-[11px]">
+                        {lang === "ar"
+                          ? `وفر ${num(plan.savingPercent, lang)}٪`
+                          : `SAVE ${plan.savingPercent}%`}
+                      </span>
+                    )}
                   </div>
                 )}
 
@@ -125,7 +131,7 @@ export function PricingSection() {
                           isBest
                             ? "text-brand-grey"
                             : isLightCard
-                            ? "text-brand-blue"
+                            ? "text-blue-700"
                             : "text-brand-accent"
                         }`}
                       >
@@ -149,7 +155,7 @@ export function PricingSection() {
                         }`}
                       >
                         {lang === "ar"
-                          ? `وفر ${plan.savingPercent}٪`
+                          ? `وفر ${num(plan.savingPercent, lang)}٪`
                           : `Save ${plan.savingPercent}%`}
                       </span>
                     )}
@@ -168,7 +174,7 @@ export function PricingSection() {
                     <div className="flex items-baseline justify-between gap-2 flex-wrap">
                       <div
                         className={`text-3xl sm:text-4xl font-black tracking-tight ${
-                          isLightCard ? "text-brand-blue" : "text-white"
+                          isLightCard ? "text-blue-700" : "text-white"
                         }`}
                       >
                         {formattedPrice}
@@ -212,9 +218,9 @@ export function PricingSection() {
                         <div
                           className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                             isBest
-                              ? "bg-white text-brand-blue"
+                              ? "bg-white text-blue-700"
                               : isLightCard
-                              ? "bg-brand-blue text-white"
+                              ? "bg-blue-600 text-white"
                               : "bg-brand-blue/25 text-brand-accent border border-brand-blue/40"
                           }`}
                         >
@@ -237,8 +243,8 @@ export function PricingSection() {
                     isBest
                       ? "bg-white hover:bg-brand-grey text-brand-black shadow-lg"
                       : isLightCard
-                      ? "bg-brand-black hover:bg-brand-blue text-white shadow-md"
-                      : "bg-brand-blue hover:bg-white hover:text-brand-black text-white shadow-glow"
+                      ? "bg-brand-black hover:bg-blue-600 text-white shadow-md"
+                      : "bg-blue-600 hover:bg-white hover:text-brand-black text-white shadow-glow"
                   }`}
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -262,13 +268,14 @@ export function PricingSection() {
                 <img
                   src="/images/coach/image7.jpeg"
                   alt="Coach EL Masry"
+                  loading="lazy"
                   className="w-14 h-14 rounded-xl object-cover object-top border-2 border-brand-blue shrink-0"
                 />
                 <div>
                   <h3 className="text-lg font-black text-brand-black">
                     {lang === "ar" ? "محتار أي باقة تناسبك؟" : "Need Help Choosing?"}
                   </h3>
-                  <p className="text-xs text-brand-blue font-bold">
+                  <p className="text-xs text-blue-700 font-bold">
                     {lang === "ar" ? "الكابتن المصري يرد عليك شخصياً" : "Ask Captain EL Masry"}
                   </p>
                 </div>
@@ -285,22 +292,27 @@ export function PricingSection() {
               <button
                 type="button"
                 onClick={() => setIsQuizModalOpen(true)}
-                className="w-full py-3.5 rounded-2xl bg-brand-blue hover:bg-brand-navy text-white font-black text-xs sm:text-sm shadow-glow flex items-center justify-center gap-2 transition-all"
+                className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-brand-navy text-white font-black text-xs sm:text-sm shadow-glow flex items-center justify-center gap-2 transition-all"
               >
                 <Flame className="w-4 h-4" />
                 <span>
                   {lang === "ar" ? "اختبر مستواك مجاناً الآن" : "Take Free Level Assessment"}
                 </span>
               </button>
+              <a
+                href={whatsappLink(siteConfig.contact.whatsappNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 rounded-2xl bg-white hover:bg-brand-navy hover:text-white text-brand-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{lang === "ar" ? "اسأل على واتساب" : "Ask on WhatsApp"}</span>
+              </a>
             </div>
           </div>
         </div>
 
-        <p className="text-center text-xs text-brand-grey font-semibold">
-          {lang === "ar"
-            ? `* الأسعار المعروضة بعملة (${currency.nameAr} - ${currency.code}) تقريبية. يتم تأكيد السعر النهائي وطريقة الدفع مباشرة عبر واتساب.`
-            : `* Prices shown in ${currency.code} (${currency.nameEn}) are approximate. Final billing is confirmed on WhatsApp.`}
-        </p>
+        <p className="text-center text-xs text-brand-grey font-semibold">* {t.pricing.approxNote}</p>
       </div>
     </section>
   );

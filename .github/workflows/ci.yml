@@ -1,0 +1,79 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      # Also read by "prisma generate" and the seed. The tests use their own databases.
+      DATABASE_URL: mysql://root:ci@127.0.0.1:3306/elmasry_test
+      TEST_DATABASE_URL: mysql://root:ci@127.0.0.1:3306/elmasry_test
+      E2E_DATABASE_URL: mysql://root:ci@127.0.0.1:3306/elmasry_e2e_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run test:api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-tests
+          path: test-results
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start the site the way a server does
+        run: |
+          cat > .env <<EOF
+          DOMAIN=localhost
+          MYSQL_PASSWORD=$(openssl rand -hex 16)
+          JWT_SECRET=$(openssl rand -hex 48)
+          ADMIN_EMAIL=admin@example.test
+          ADMIN_PASSWORD=$(openssl rand -hex 12)
+          EOF
+          docker compose up --build --detach --wait --wait-timeout 300
+      - name: Check the pages, the API and a restart
+        run: |
+          get() { curl --fail --silent --show-error --insecure --retry 10 --retry-all-errors --retry-delay 2 "https://localhost$1"; }
+          get /api/health | grep '"ok"'
+          get / | grep 'id="site-data"' > /dev/null
+          get /api/site | grep 'pricingPlans' > /dev/null
+          docker compose exec app sh -c 'touch /data/uploads/check && test "$(id -un)" = node'
+          docker compose restart app
+          get /api/health | grep '"ok"'
+          docker compose exec app test -f /data/uploads/check
+      - if: always()
+        run: docker compose logs --tail 100

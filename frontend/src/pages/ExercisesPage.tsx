@@ -2,7 +2,7 @@ import React from "react";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { ExerciseLibrarySection } from "../components/exercises/ExerciseLibrarySection";
-import { QuizSubscriptionModal } from "../components/quiz/QuizSubscriptionModal";
+
 import { useApp } from "../context/AppContext";
 import { Dumbbell } from "lucide-react";
 
@@ -12,7 +12,7 @@ export function ExercisesPage() {
   return (
     <div className="min-h-screen bg-brand-black text-white">
       <Navbar />
-      <QuizSubscriptionModal />
+      <main>
 
       {/* Dedicated Exercises Page Header with Uploaded Action Shots (Image 1, Image 6, Image 8) */}
       <section className="py-14 bg-gradient-to-b from-brand-navy to-brand-black border-b-4 border-brand-blue bg-tech-grid-dark">
@@ -67,6 +67,7 @@ export function ExercisesPage() {
       </section>
 
       <ExerciseLibrarySection />
+      </main>
       <Footer />
     </div>
   );

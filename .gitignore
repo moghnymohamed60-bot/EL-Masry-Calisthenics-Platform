@@ -1,7 +1,13 @@
 node_modules/
 dist/
-.next/
 .env
+.env.*
+!.env.example
 *.log
+*.tsbuildinfo
 database.json
-dev.db
+/uploads/
+/backend/uploads/
+backups/
+test-results/
+playwright-report/
