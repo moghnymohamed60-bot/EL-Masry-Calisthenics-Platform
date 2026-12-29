@@ -14,9 +14,17 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
         setOpen(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    if (!open) return;
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
 
   const filtered = currencies.filter((c) => {
     const q = search.trim().toLowerCase();
@@ -34,7 +42,8 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={lang === "ar" ? "تغيير العملة" : "Select Currency"}
+        aria-label={lang === "ar" ? `تغيير العملة، الحالية ${currency.code}` : `Change currency, now ${currency.code}`}
+        aria-expanded={open}
         className={`flex items-center gap-1.5 sm:gap-2 rounded-xl border border-brand-blue/50 bg-brand-black hover:bg-brand-navy hover:border-brand-blue transition-all text-white font-bold shadow-sm ${
           compact ? "px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm" : "px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm"
         }`}
@@ -61,7 +70,8 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-brand-grey absolute start-3 pointer-events-none" />
               <input
-                type="text"
+                type="search"
+                aria-label={lang === "ar" ? "ابحث عن العملة" : "Search currency"}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={
@@ -91,7 +101,7 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs sm:text-sm transition-colors ${
                       isSelected
-                        ? "bg-brand-blue text-white font-black"
+                        ? "bg-blue-600 text-white font-black"
                         : "text-brand-grey hover:bg-brand-navy hover:text-white"
                     }`}
                   >

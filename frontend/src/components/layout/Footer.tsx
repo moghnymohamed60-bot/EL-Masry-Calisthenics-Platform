@@ -1,12 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import { Dumbbell, Instagram, Youtube, MessageCircle, Flame } from "lucide-react";
+import { whatsappLink } from "../../lib/format";
+import { Dumbbell, Instagram, Mail, Youtube, MessageCircle, Flame } from "lucide-react";
+
+const LINK = "hover:text-white transition-colors flex items-center gap-1";
 
 export function Footer() {
-  const { lang, siteConfig, setIsQuizModalOpen } = useApp();
-  const waNumber = (siteConfig.contact?.whatsappNumber || "201099999999").replace(/\D/g, "");
-  const directWhatsappLink = `https://wa.me/${waNumber}`;
+  const { lang, siteConfig, currencies, setIsQuizModalOpen } = useApp();
+  const { contact } = siteConfig;
+  const directWhatsappLink = whatsappLink(contact.whatsappNumber);
 
   return (
     <footer className="bg-brand-black pt-16 pb-12 text-brand-grey border-t-4 border-brand-blue">
@@ -17,6 +20,7 @@ export function Footer() {
             <img
               src="/images/coach/image1.jpeg"
               alt="Coach EL Masry"
+              loading="lazy"
               className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover object-top border-2 border-white shadow-lg shrink-0"
             />
             <div className="space-y-2">
@@ -40,7 +44,7 @@ export function Footer() {
             <button
               type="button"
               onClick={() => setIsQuizModalOpen(true)}
-              className="px-6 py-4 rounded-xl bg-brand-blue hover:bg-brand-accent text-white font-black text-xs sm:text-sm shadow-glow flex items-center gap-2 border border-white/25 transition-all"
+              className="px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm shadow-glow flex items-center gap-2 border border-white/25 transition-all"
             >
               <Flame className="w-4 h-4" />
               <span>{lang === "ar" ? "ابدأ اختبار المستوى الآن" : "Start Level Quiz"}</span>
@@ -59,7 +63,7 @@ export function Footer() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-white/15 pt-8 text-xs font-semibold">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-brand-blue flex items-center justify-center text-white border border-white/20">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white border border-white/20">
               <Dumbbell className="w-4 h-4" />
             </div>
             <span className="font-black text-white tracking-wider">EL MASRY CALISTHENICS</span>
@@ -70,32 +74,30 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href={siteConfig.contact.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors flex items-center gap-1"
-            >
-              <Instagram className="w-4 h-4 text-brand-accent" />
-              <span>Instagram</span>
-            </a>
-            <a
-              href={siteConfig.contact.tiktokUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors"
-            >
-              TikTok
-            </a>
-            <a
-              href={siteConfig.contact.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors flex items-center gap-1"
-            >
-              <Youtube className="w-4 h-4 text-brand-accent" />
-              <span>YouTube</span>
-            </a>
+            {/* A link the owner leaves empty in the dashboard is not shown. */}
+            {contact.instagramUrl && (
+              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+                <Instagram className="w-4 h-4 text-brand-accent" />
+                <span>Instagram</span>
+              </a>
+            )}
+            {contact.tiktokUrl && (
+              <a href={contact.tiktokUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+                TikTok
+              </a>
+            )}
+            {contact.youtubeUrl && (
+              <a href={contact.youtubeUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+                <Youtube className="w-4 h-4 text-brand-accent" />
+                <span>YouTube</span>
+              </a>
+            )}
+            {contact.email && (
+              <a href={`mailto:${contact.email}`} className={LINK}>
+                <Mail className="w-4 h-4 text-brand-accent" />
+                <span dir="ltr">{contact.email}</span>
+              </a>
+            )}
             <Link to="/pricing" className="hover:text-white">
               {lang === "ar" ? "الباقات" : "Pricing"}
             </Link>
@@ -105,11 +107,16 @@ export function Footer() {
             <Link to="/client" className="hover:text-white">
               {lang === "ar" ? "منطقة المتدرب" : "Client Portal"}
             </Link>
-            <Link to="/admin" className="text-brand-accent hover:text-white font-bold">
-              {lang === "ar" ? "لوحة الإدارة" : "Admin"}
-            </Link>
           </div>
         </div>
+
+        {currencies.some((c) => c.isAutoRate) && (
+          <p className="text-center text-[11px] text-brand-grey/70">
+            <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              Rates By Exchange Rate API
+            </a>
+          </p>
+        )}
       </div>
     </footer>
   );

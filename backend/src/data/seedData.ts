@@ -160,44 +160,8 @@ export const INITIAL_SITE_CONFIG: SiteContent = {
       descEn: "Direct weekly check-ins with Coach EL Masry on WhatsApp for form reviews and plan adjustments.",
     },
   ],
-  testimonials: [
-    {
-      id: "test-1",
-      nameAr: "أحمد محمود — القاهرة",
-      nameEn: "Ahmed Mahmoud — Cairo",
-      levelAr: "من مبتدئ إلى ١٥ عدة عقلة + ماصل أب",
-      levelEn: "0 Pull-ups to 15 Clean Pull-ups & Muscle-Up",
-      textAr:
-        "بدأت مع الكابتن المصري ومكنتش بعرف أعمل عدة عقلة واحدة صح. خلال ٣ شهور بالالتزام على الجدول والمتابعة الأسبوعية على واتساب قدرت أجيب أول ماصل أب في حياتي بدون أي إصابة!",
-      textEn:
-        "I started with EL Masry unable to do a single strict pull-up. Within 3 months of following his structured progressions and weekly WhatsApp form checks, I unlocked my first clean bar muscle-up injury-free!",
-      rating: 5,
-    },
-    {
-      id: "test-2",
-      nameAr: "فهد العتيبي — الرياض",
-      nameEn: "Fahad Al-Otaibi — Riyadh",
-      levelAr: "إتقان الهاند ستاند والفرونت ليفر",
-      levelEn: "Unlocked Freestanding Handstand & Front Lever",
-      textAr:
-        "الجدول منظم جداً وفيديوهات الشرح في المكتبة بتوضح كل تفصيلة في التكنيك. أفضل استثمار عملته في صحتي ولياقتي.",
-      textEn:
-        "The weekly programming is laser-focused and the exercise library videos break down every scapular cue. Best investment I have ever made in my physique.",
-      rating: 5,
-    },
-    {
-      id: "test-3",
-      nameAr: "يوسف الشامسي — دبي",
-      nameEn: "Youssef Al-Shamsi — Dubai",
-      levelAr: "تحول جسدي كامل في ٦ شهور",
-      levelEn: "Complete 6-Month Body Recomposition",
-      textAr:
-        "نزلت ٩ كيلو دهون وزدت كتلة عضلية واضحة في الأكتاف والظهر، والأهم إني اتعلمت أتحكم في جسمي بالكامل.",
-      textEn:
-        "Dropped 9kg of fat while building dense shoulder and back muscle—all with bodyweight exercises at home and the local park.",
-      rating: 5,
-    },
-  ],
+  // Real reviews are added in Admin > Website CMS. The section is hidden while empty.
+  testimonials: [],
   faqs: [
     {
       qAr: "هل أحتاج إلى جيم أو أدوات كثيرة للبدء؟",
@@ -220,12 +184,12 @@ export const INITIAL_SITE_CONFIG: SiteContent = {
     {
       qAr: "كيف يتم الدفع بعملة بلدي؟",
       qEn: "How do I pay in my local currency?",
-      aAr: "يمكنك اختيار عملة بلدك من الموقع لمعرفة التكلفة التقريبية، وعند تأكيد الاشتراك عبر واتساب نوفر لك أسهل طرق الدفع المحلية والدولية (إنستا باي، فودافون كاش، تحويل بنكي، أو Paymob).",
-      aEn: "Pick your currency in the switcher to see the converted rate. When you confirm on WhatsApp, we provide instant payment links via InstaPay, bank transfer, or local gateways.",
+      aAr: "يمكنك اختيار عملة بلدك من الموقع لمعرفة التكلفة التقريبية، وعند تأكيد الاشتراك عبر واتساب نوفر لك أسهل طرق الدفع المحلية والدولية (إنستا باي، فودافون كاش، أو تحويل بنكي).",
+      aEn: "Pick your currency in the switcher to see the converted rate. When you confirm on WhatsApp, the coach sends you the payment details for InstaPay, Vodafone Cash or a bank transfer.",
     },
   ],
   contact: {
-    whatsappNumber: "201099999999",
+    whatsappNumber: "201014173301",
     instagramUrl: "https://instagram.com/elmasry_calisthenics",
     tiktokUrl: "https://tiktok.com/@elmasry_calisthenics",
     youtubeUrl: "https://youtube.com/@elmasry_calisthenics",
@@ -355,9 +319,9 @@ export const INITIAL_EXERCISES: Exercise[] = [
     skill: "PLANCHE",
     videoUrl: "https://www.youtube.com/embed/OmS5XnB-K2g",
     thumbnailUrl:
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image6.jpeg",
     photos: [
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image6.jpeg",
     ],
     cuesAr: [
       "افرد الكوع ١٠٠٪ وادفع الكتف للأمام (Protraction)",
@@ -385,9 +349,9 @@ export const INITIAL_EXERCISES: Exercise[] = [
     skill: "FRONT_LEVER",
     videoUrl: "https://www.youtube.com/embed/AGhb8bdE2hU",
     thumbnailUrl:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image8.jpeg",
     photos: [
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image8.jpeg",
     ],
     cuesAr: [
       "تخيل أنك تكسر البار بيديك لتفعيل المجنص",
@@ -414,9 +378,9 @@ export const INITIAL_EXERCISES: Exercise[] = [
     skill: "HANDSTAND",
     videoUrl: "https://www.youtube.com/embed/tW5p6P9B8eE",
     thumbnailUrl:
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image7.jpeg",
     photos: [
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image7.jpeg",
     ],
     cuesAr: [
       "افتح أصابع اليد وتمسك بالأرض للتحكم في التوازن",
@@ -469,9 +433,9 @@ export const INITIAL_EXERCISES: Exercise[] = [
     skill: "FUNDAMENTALS",
     videoUrl: "https://www.youtube.com/embed/IUZJoSP66HI",
     thumbnailUrl:
-      "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image1.jpeg",
     photos: [
-      "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image1.jpeg",
     ],
     cuesAr: [
       "ادفع الكتف للأسفل بعيداً عن الأذنين",
@@ -498,9 +462,9 @@ export const INITIAL_EXERCISES: Exercise[] = [
     skill: "FUNDAMENTALS",
     videoUrl: "https://www.youtube.com/embed/vq5-vdgJc0I",
     thumbnailUrl:
-      "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image12.jpeg",
     photos: [
-      "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=900&q=80",
+      "/images/coach/image12.jpeg",
     ],
     cuesAr: [
       "امدد القدم الحرة للأمام مفرودة",
@@ -519,43 +483,28 @@ export const INITIAL_EXERCISES: Exercise[] = [
 export const INITIAL_TRANSFORMATIONS: Transformation[] = [
   {
     id: "tr-1",
-    clientNameAr: "كريم عادل — الإسكندرية",
-    clientNameEn: "Karim Adel — Alexandria",
-    durationAr: "٣ شهور (٩٠ يوم)",
-    durationEn: "3 Months (90 Days)",
-    quoteAr: "من ٠ عقلة وزيادة ١٢ كجم في الوزن إلى ١٤ عدة عقلة نظيفة وأول ماصل أب!",
-    quoteEn: "Went from 0 pull-ups and 12kg overweight to 14 strict pull-ups and my first bar muscle-up!",
-    beforePhoto: "/images/coach/image7.jpeg",
-    afterPhoto: "/images/coach/image1.jpeg",
+    clientNameAr: "محمد عادل — القاهرة",
+    clientNameEn: "Mohamed Adel — Cairo",
+    durationAr: "شهرين (٦٠ يوم)",
+    durationEn: "2 Months (60 Days)",
+    quoteAr: "من ٠ عقلة إلى ١٤ عدة عقلة نظيفة وأول ماصل أب!",
+    quoteEn: "Went from 0 pull-ups to 14 strict pull-ups and my first bar muscle-up!",
+    beforePhoto: "/images/transformations/athlete-1-before.jpeg",
+    afterPhoto: "/images/transformations/athlete-1-after.jpeg",
     videoUrl: "https://www.youtube.com/embed/eGo4IYlbE5g",
     levelAchieved: "INTERMEDIATE",
     featured: true,
   },
   {
-    id: "tr-2",
-    clientNameAr: "عمر الدوسري — جدة",
-    clientNameEn: "Omar Al-Dosari — Jeddah",
-    durationAr: "٦ شهور",
-    durationEn: "6 Months",
-    quoteAr: "إتقان الفرونت ليفر الكامل والهاند ستاند الحر لأكثر من ٣٠ ثانية مع تغير كامل في شكل الجسم.",
-    quoteEn: "Unlocked a 10-second Full Front Lever and 30s freestanding handstand while getting shredded.",
-    beforePhoto: "/images/coach/image8.jpeg",
-    afterPhoto: "/images/coach/image6.jpeg",
-    videoUrl: "https://www.youtube.com/embed/AGhb8bdE2hU",
-    levelAchieved: "ADVANCED",
-    featured: true,
-  },
-  {
     id: "tr-3",
-    clientNameAr: "سيف المنصوري — أبوظبي",
-    clientNameEn: "Saif Al-Mansoori — Abu Dhabi",
+    clientNameAr: "مازن خالد",
+    clientNameEn: "Mazen Khaled",
     durationAr: "٤ شهور",
     durationEn: "4 Months",
-    quoteAr: "تخلصت من آلام الكتف القديمة وبنيت أقوى فورمة في حياتي بتمارين وزن الجسم فقط.",
-    quoteEn:
-      "Eliminated chronic shoulder pain and built my strongest physique ever using purely bodyweight training.",
-    beforePhoto: "/images/coach/image2.jpeg",
-    afterPhoto: "/images/coach/image5.jpeg",
+    quoteAr: "من ولا عقلة واحدة إلى العقلة بالأوزان والماصل أب",
+    quoteEn: "From zero pull-ups to weighted pull-ups and muscle-ups.",
+    beforePhoto: "/images/transformations/athlete-2-before.jpeg",
+    afterPhoto: "/images/transformations/athlete-2-after.jpeg",
     videoUrl: "https://www.youtube.com/embed/OmS5XnB-K2g",
     levelAchieved: "INTERMEDIATE",
     featured: true,
@@ -682,6 +631,7 @@ export const INITIAL_QUIZ_CONFIG: QuizConfig = {
   ],
 };
 
+/** General templates: every active client sees the ones for their level until the coach assigns a personal plan. */
 export const INITIAL_WEEKLY_PLANS: WeeklyPlan[] = [
   {
     id: "wp-1",
@@ -768,9 +718,6 @@ export const INITIAL_WEEKLY_PLANS: WeeklyPlan[] = [
     titleEn: "Skill & Explosive Power Protocol (Intermediate Level)",
     weekNumber: 1,
     targetLevel: "INTERMEDIATE",
-    userId: "client-1",
-    subscriptionId: "sub-1001",
-    clientName: "Karim Adel",
     libraryAccessGranted: true,
     notesAr:
       "ابدأ كل حصة بإحماء المفاصل والمعصم لمدة ١٠ دقائق. تمارين المهارات تؤدى في بداية التمرين وأنت بكامل طاقتك.",
@@ -792,7 +739,7 @@ export const INITIAL_WEEKLY_PLANS: WeeklyPlan[] = [
             restSeconds: 120,
             notesAr: "ركز على سرعة الانتقال فوق البار",
             notesEn: "Maximize pull velocity and fast wrist turnover",
-            videoUrl: "https://www.youtube.com/embed/pS1A6ys82bA",
+            videoUrl: "/videos/muscle-up/step-1.mp4",
             cuesAr: [
               "استخدم قبضة شبه كاذبة (Semi-False Grip) لتسهيل الانتقال",
               "ابدأ بتأرجح خفيف أمام البار ثم اسحب بقوة للبطن",
@@ -882,9 +829,6 @@ export const INITIAL_WEEKLY_PLANS: WeeklyPlan[] = [
     titleEn: "Championship Elite Statics & Combos (Advanced Level)",
     weekNumber: 1,
     targetLevel: "ADVANCED",
-    userId: "client-2",
-    subscriptionId: "sub-1002",
-    clientName: "Fahad Al-Otaibi",
     libraryAccessGranted: true,
     notesAr:
       "برنامج مخصص للمستوى المتقدم لإتقان Straddle/Full Planche و Full Front Lever مع الحفاظ على صحة الأوتار والمفاصل.",

@@ -29,16 +29,18 @@ export interface PricingPlan {
   active: boolean;
 }
 
+export type Locale = "ar" | "en";
+
 export type AthleteLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 
 export type SubscriptionStatus = "PENDING" | "PAID" | "ACTIVE" | "EXPIRED";
 
+/** PAYMOB and FAWRY only appear on old records: no gateway is connected. */
 export type PaymentMethod = "WHATSAPP" | "INSTAPAY" | "PAYMOB" | "FAWRY";
 
 export interface User {
   id: string;
   email: string;
-  passwordHash?: string;
   name: string;
   phone?: string;
   role: "ADMIN" | "CLIENT";
@@ -52,12 +54,14 @@ export interface User {
   quizScore?: number;
   quizAnswers?: Record<string, number>;
   photoUrl?: string;
+  locale?: Locale;
   createdAt: string;
 }
 
 export interface Subscription {
   id: string;
   userId?: string;
+  kind: "NEW" | "RENEWAL";
   clientName: string;
   clientPhone: string;
   clientEmail: string;
@@ -79,10 +83,53 @@ export interface Subscription {
   displayedAmount: number;
   paymentMethod: PaymentMethod;
   status: SubscriptionStatus;
-  startDate: string;
-  endDate: string;
+  /** Set when the coach activates the subscription. */
+  startDate?: string;
+  endDate?: string;
+  paidAt?: string;
   notes?: string;
   createdAt: string;
+}
+
+/** What a client may currently use, worked out by the server. */
+export interface ClientAccess {
+  active: boolean;
+  library: boolean;
+  startDate?: string;
+  endDate?: string;
+  daysRemaining: number;
+  totalDays: number;
+}
+
+export interface ClientAccountBundle {
+  user: User;
+  subscriptions: Subscription[];
+  weeklyPlans: WeeklyPlan[];
+  access: ClientAccess;
+}
+
+export interface SiteBundle {
+  siteConfig: SiteContent;
+  pricingPlans: PricingPlan[];
+  currencies: CurrencyConfig[];
+  exercises: Exercise[];
+  quizConfig: QuizConfig;
+  transformations: Transformation[];
+  lastRateSync?: string;
+}
+
+export type EmailStatus = "PENDING" | "SENDING" | "SENT" | "FAILED";
+
+export interface EmailLogEntry {
+  id: string;
+  type: string;
+  toEmail: string;
+  subject: string;
+  status: EmailStatus;
+  attempts: number;
+  lastError?: string;
+  createdAt: string;
+  sentAt?: string;
 }
 
 export interface ExerciseVideoItem {

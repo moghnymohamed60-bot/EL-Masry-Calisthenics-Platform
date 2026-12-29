@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --font-bebas: 'Bebas Neue', 'Cairo', sans-serif;
-  --font-inter: 'Inter', 'Cairo', sans-serif;
-  --font-cairo: 'Cairo', 'Tajawal', sans-serif;
+  --font-bebas: 'Bebas Neue', 'Cairo Variable', sans-serif;
+  --font-inter: 'Inter Variable', 'Cairo Variable', sans-serif;
+  --font-cairo: 'Cairo Variable', sans-serif;
 }
 
 html {
@@ -26,8 +26,36 @@ body {
 }
 
 @media (max-width: 1023px) {
-  body {
+  /* Room for the fixed bar at the bottom, on the pages that have one. */
+  body:has([data-bottom-bar]) {
     padding-bottom: 4.75rem;
+  }
+}
+
+/* The page behind an open dialog stays where it is. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Keeps section headings clear of the sticky header. */
+section[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+:focus-visible {
+  outline: 2px solid #2BA3FF;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -68,4 +96,25 @@ body {
   .clip-banner-top {
     clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
   }
+}
+
+.quiz-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.625rem;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+.quiz-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.quiz-progress::-webkit-progress-value {
+  background: #088eff;
+  transition: inline-size 0.3s;
+}
+.quiz-progress::-moz-progress-bar {
+  background: #088eff;
 }

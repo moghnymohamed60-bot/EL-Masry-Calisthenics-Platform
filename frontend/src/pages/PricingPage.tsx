@@ -2,17 +2,18 @@ import React from "react";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { PricingSection } from "../components/pricing/PricingSection";
-import { QuizSubscriptionModal } from "../components/quiz/QuizSubscriptionModal";
+
 import { useApp } from "../context/AppContext";
+import { num } from "../lib/format";
 import { Trophy, CheckCircle2, Flame } from "lucide-react";
 
 export function PricingPage() {
-  const { lang, setIsQuizModalOpen } = useApp();
+  const { lang, currencies, quizConfig, setIsQuizModalOpen } = useApp();
 
   return (
     <div className="min-h-screen bg-brand-black text-white">
       <Navbar />
-      <QuizSubscriptionModal />
+      <main>
 
       {/* Dedicated Pricing Hero Banner Featuring Uploaded PDF Photos (Image 5 & Image 2) */}
       <section className="relative py-16 bg-brand-grey text-brand-black border-b-4 border-brand-blue bg-tech-grid-light">
@@ -41,11 +42,19 @@ export function PricingPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-2xl bg-white border-2 border-brand-grey-mid font-black text-xs text-brand-black flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-brand-blue shrink-0" />
-                  <span>{lang === "ar" ? "٢٢ عملة مدعومة" : "22 Supported Currencies"}</span>
+                  <span>
+                    {lang === "ar"
+                      ? `${num(currencies.length, lang)} عملة مدعومة`
+                      : `${currencies.length} Supported Currencies`}
+                  </span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-brand-black text-white border-2 border-brand-blue font-black text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-brand-accent shrink-0" />
-                  <span>{lang === "ar" ? "تقييم مستوى دقيق" : "10-Question Level Quiz"}</span>
+                  <span>
+                    {lang === "ar"
+                      ? "تقييم مستوى دقيق"
+                      : `${quizConfig.questions.length}-Question Level Quiz`}
+                  </span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-white border-2 border-brand-grey-mid font-black text-xs text-brand-black flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-brand-blue shrink-0" />
@@ -56,7 +65,7 @@ export function PricingPage() {
               <button
                 type="button"
                 onClick={() => setIsQuizModalOpen(true)}
-                className="px-7 py-4 rounded-2xl bg-brand-blue hover:bg-brand-navy text-white font-black text-sm sm:text-base shadow-glow inline-flex items-center gap-2 transition-all"
+                className="px-7 py-4 rounded-2xl bg-blue-600 hover:bg-brand-navy text-white font-black text-sm sm:text-base shadow-glow inline-flex items-center gap-2 transition-all"
               >
                 <Flame className="w-5 h-5" />
                 <span>{lang === "ar" ? "ابدأ اختبار المستوى الآن" : "Take Level Assessment Now"}</span>
@@ -84,6 +93,7 @@ export function PricingPage() {
       </section>
 
       <PricingSection />
+      </main>
       <Footer />
     </div>
   );
